@@ -115,7 +115,6 @@ body:has(.enlarged){overflow:hidden}
 #dropzone:hover,#dropzone.active{background:#e5f6ee;border-color:var(--accent)}
 #dropzone svg{height:25px;width:25px;margin-bottom:4px}
 #formats,.local,.note{color:var(--sub);font-size:13px;line-height:1.55}
-#scene-note:not(:empty){margin-top:5px}
 .local{gap:7px;color:var(--accent)}
 #use-example{font-size:14px;text-align:center}
 #preview{background:#f3f6f5;border-radius:10px;overflow:hidden;display:grid;place-items:center;min-height:268px;text-align:center;position:relative}
@@ -253,7 +252,6 @@ footer{padding:22px 0 32px;border-top:1px solid var(--line);font-size:13px;color
 #devices button[aria-pressed=true] small{color:#167559}
 #devices button[aria-pressed=true]::after{content:'';position:absolute;bottom:-1px;height:3px;left:0;right:0;border-radius:3px;background:var(--accent)}
 #ipr-name{font-weight:inherit}
-.duration em{font-size:.74em;color:var(--sub);font-weight:470;font-style:normal;letter-spacing:0}
 #phase{width:auto;min-width:75px;font-variant-numeric:tabular-nums}
 #timer{width:68px}
 @media(max-width:840px){

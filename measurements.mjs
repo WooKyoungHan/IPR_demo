@@ -37,7 +37,7 @@ export const devices = [
   },
   {
     id:'watch', clip:'watch-iprl', label:'Apple Watch', chip:'Apple Watch SE 2 · S8', scene:'03',
-    dataset:'Kodak24', width:256, height:256, stretch:1,
+    dataset:'Kodak24', width:256, height:256, stretch:2000/47,
     ours:{ name:'IPR-L', ms:47, bpsp:2.9730, runs:24 }
   },
 ];

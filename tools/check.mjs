@@ -17,8 +17,9 @@ for (const d of devices) {
   assert.equal(clock(d,seconds(d)),last(d));
   if(d.id==='watch') {
     assert.equal(d.baseline,undefined);
-    assert.equal(seconds(d),.047);
-    assert.equal(clock(d,.047),47);
+    assert.equal(seconds(d),2);
+    assert.equal(clock(d,1),23.5);
+    assert.equal(clock(d,2),47);
   } else assert(d.baseline.ms > d.ours.ms);
   for(let t=0;t<seconds(d);t+=1/30) {
     assert(clock(d,t)<=clock(d,t+1/30));
@@ -56,6 +57,6 @@ assert.doesNotMatch(html,/\.pdf\b/i);
 assert(html.includes('href="https://openreview.net/forum?id=y9LJythU4T"'));
 for(const [,path] of html.matchAll(/(?:href|src|poster)="([^"#][^"]*)"/g)) {
   if (path === 'https://openreview.net/forum?id=y9LJythU4T') continue;
-  assert((await stat(asset(path))).size>0,path);
+  assert((await stat(asset(path.split('?')[0]))).size>0,path);
 }
 console.log('Checked all sample digests, paired pixels, media, timing endpoints and linked assets.');

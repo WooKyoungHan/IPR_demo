@@ -10,7 +10,7 @@
   <link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
-  <script type="module" src="comparison.js"></script>
+  <script type="module" src="comparison.js?v=3"></script>
   <script type="module" src="figures.js"></script>
   <script type="module" src="demo.js"></script>
 </head>
@@ -106,7 +106,6 @@
       <button type="button" id="swap-image" hidden></button>
       <a id="clip-link" download><svg><use href="#i-download"/></svg>Download clip</a>
     </div>
-    <p class="note" id="scene-note"></p>
   </section>
 
   <section id="demo">
@@ -165,7 +164,7 @@
 
   <section id="abstract">
     <h2>Abstract</h2>
-    <p>Recent learning-based lossless image compression methods achieve strong compression, but they rely on large pre-trained models whose heavy inference cost hinders practical deployment. To this end, we introduce a compact representation of image probability which is embedded in a bitstream, shortly. The representation is compiled once into a lookup table, eliminating repeated neural inference during coding. For deployable on-device encoding, we marginalize image-specific features into a reusable table without per-image fitting, while a compact tree restores self-contained delivery. Our method achieves 95.5×/52.8× faster decoding/encoding than the fastest evaluated learned baseline, and 4×/5.7× faster decoding/encoding than classical codecs at comparable rates, although its compression ratio is lower than that of recent state-of-the-art learned codecs. Experiments demonstrated capabilities beyond prior learned codecs, including 16-bit image compression, practical encoding and decoding on devices ranging from servers to wearables, and a lossy extension through bit-plane truncation. Self-contained decoding demo files are included in the supplementary material.</p>
+    <p>Recent learning-based lossless image compression methods achieve strong compression, but they rely on large pre-trained models whose heavy inference cost hinders practical deployment. To this end, we introduce a compact representation of image probability which is embedded in a bitstream, shortly. The representation is compiled once into a lookup table, eliminating repeated neural inference during coding. For deployable on-device encoding, we marginalize image-specific features into a reusable table without per-image fitting, while a compact tree restores self-contained delivery. Our method achieves 95.5×/52.8× faster decoding/encoding than the fastest evaluated learned baseline, and 4×/5.7× faster decoding/encoding than classical codecs at comparable rates, although its compression ratio is lower than that of recent state-of-the-art learned codecs. Experiments demonstrated capabilities beyond prior learned codecs, including 16-bit image compression, practical encoding and decoding on devices ranging from servers to wearables, and a lossy extension through bit-plane truncation.</p>
   </section>
 
   <section id="figures" aria-label="Results and deployment">

@@ -39,13 +39,12 @@ async function render(d, scene){
   if (!Number.isInteger(k)) throw new Error('bad plane count');
   const image=frames.subarray(-n);
   if(watch) {
-    // Start on gray. Present all k bit-plane prefixes in the measured interval,
-    // then hold the final frame for viewing before the loop repeats.
     ff([...raw(pw,ph),'-i','-','-frames:v','1','-quality','91',name+'.webp'],image);
-    const pts="settb=1/1000,setpts='if(lte(N,"+k+"),round(N*"+d.ours.ms+"/"+k+"),"+d.ours.ms+"+(N-"+k+")*40)'";
+    const playbackMs=Math.round(seconds(d)*1000);
+    const pts="settb=1/1000,setpts='if(lte(N,"+k+"),round(N*"+playbackMs+"/"+k+"),"+playbackMs+"+(N-"+k+")*40)'";
     ff([...raw(pw,ph),'-framerate','25','-i','-','-vf',pts,'-fps_mode','vfr','-enc_time_base','1:1000',
         '-c:v','libx264','-crf','15','-bf','0','-pix_fmt','yuv420p','-movflags','+faststart',name+'.mp4'],
-        Buffer.concat([gray,frames,...Array(60).fill(image)]));
+        Buffer.concat([gray,frames,...Array(Math.ceil(hold*25)-1).fill(image)]));
     return;
   }
   function frame(t) {

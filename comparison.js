@@ -1,4 +1,4 @@
-import {devices, clock, seconds, intro} from './measurements.mjs';
+import {devices, clock, seconds, intro} from './measurements.mjs?v=3';
 
 const $ = id => document.getElementById(id);
 const video = $('clip'), player = $('player'), seek = $('timeline');
@@ -74,35 +74,20 @@ function present(d, illustrated, scene) {
       continue;
     }
     duration.textContent=rateText(m);
-    if(m.estimated) {
-      const estimate=document.createElement('em');
-      estimate.textContent='Est. ';
-      duration.prepend(estimate);
-    }
     const rate=m.mbps ?? samples/1000/m.ms;
     const amounts=document.querySelector('.measurements '+cls);
     amounts.querySelector('meter').setAttribute('aria-label',name+' progress');
     amounts.querySelector('b').textContent=format(rate,rate<1?4:2)+' MB/s';
     const size=amounts.querySelector('span');
-    size.textContent=m.estimated?'Estimate':(m.bpsp ?? m.bytes*8/samples).toFixed(3)+' bpsp';
+    const bpsp=m.bpsp ?? (m.bytes == null ? null : m.bytes*8/samples);
+    size.textContent=bpsp == null ? '—' : bpsp.toFixed(3)+' bpsp';
     size.title=m.bytes?format(m.bytes,0)+' bytes':'';
   }
   $('device-caption').textContent=d.chip+' · '+label+' · '+d.width+' × '+d.height;
   $('swap-image').hidden = !d.input || d.scene===d.input;
   $('swap-image').textContent = illustrated ? 'Show measured image' : 'Show scene '+d.scene;
-  let note=illustrated ? label+' illustrates playback. ' : '';
-  if(solo){
-    note='IPR-L decodes a 256 × 256 image in 47 ms on average across Kodak24.';
-  } else if(ref.estimated){
-    note+='IPR-I was measured on DIV2K 0801. '+(ref.name==='FSAR' ?
-      'FSAR time is estimated from a dummy-weight run adjusted for file size.' :
-      'OmniZip-S time is projected from Kodak 01 throughput.');
-  } else if(illustrated) {
-    note+='Measurements use DIV2K '+d.input+' at the same resolution.';
-  }
-  $('scene-note').textContent=note;
-  video.setAttribute('aria-label',solo ? label+' on '+d.label+'. '+note :
-    label+'. On '+d.label+', '+ref.name+' '+(ref.estimated?'estimated at ':'takes ')+rateText(ref)+' and '+model+' takes '+rateText(ours)+'. '+note);
+  video.setAttribute('aria-label',label+' on '+d.label+'. '+
+    (solo?'':ref.name+' '+rateText(ref)+', ')+model+' '+rateText(ours)+'.');
 }
 function render() {
   update();
@@ -163,7 +148,7 @@ async function choose(i, showInput=false, initial=false) {
     }
   }
   const clip=new URL(asset+'.mp4',document.baseURI);
-  if(clip.protocol!=='blob:') clip.search='?v=2';
+  if(clip.protocol!=='blob:') clip.search=d.id==='watch'?'?v=3':'?v=2';
   $('direct-clip').href = $('clip-link').href = clip.href;
   if(!initial) wantsPlay = !reduced.matches;
   update(0);
