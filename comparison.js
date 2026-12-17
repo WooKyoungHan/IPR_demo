@@ -36,7 +36,7 @@ function update(t = video.currentTime) {
   $('timer').textContent = active.id==='watch' ? elapsed.toFixed(1)+' ms' : (elapsed/1000).toFixed(3)+' s';
   $('timer').title = 'Elapsed decode time';
   $('phase').textContent = t>=seconds(active)?'Complete' :
-    scale*speed<.999 ? 'Slow motion' : scale*speed>1.001 ? Number((scale*speed).toFixed(2))+'× time' : 'Real time';
+    scale*speed<.999 ? '' : scale*speed>1.001 ? Number((scale*speed).toFixed(2))+'× time' : 'Real time';
   const progress = Math.min(t / seconds(active),1);
   if (!seeking) seek.value = Math.round(progress * 10000);
   seek.setAttribute('aria-valuetext',format(elapsed,1) + ' ms');
