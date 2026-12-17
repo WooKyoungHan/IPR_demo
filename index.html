@@ -11,6 +11,7 @@
   <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script type="module" src="comparison.js"></script>
+  <script type="module" src="figures.js"></script>
   <script type="module" src="demo.js"></script>
 </head>
 <body id="top">
@@ -75,7 +76,7 @@
           <div class="ours"><h2><b id="ipr-name">IPR-I</b> <span>(Ours)</span></h2><strong id="ratio"></strong><span class="duration"></span></div>
         </div>
         <div class="movie">
-          <video id="clip" poster="assets/media/server.webp" muted playsinline preload="metadata" disablepictureinpicture aria-label="Synchronized animation of the two decoders"></video>
+          <video id="clip" muted playsinline preload="metadata" disablepictureinpicture aria-label="Synchronized animation of the two decoders"></video>
           <div id="divider"></div>
           <div class="pair shells" aria-hidden="true" hidden>
             <div class="stage"><div class="body"><div class="screen"><canvas></canvas></div><i></i></div></div>
@@ -111,6 +112,24 @@
       <p id="playback-note"></p>
       <p>Throughput uses uncompressed RGB bytes. Bits per subpixel (bpsp) count compressed file bytes, excluding any installed model. <a id="clip-link" download>Download clip</a></p>
     </div>
+  </section>
+
+  <section id="figures" aria-label="Figures from the paper">
+    <figure>
+      <h2><span>Fig. 2(a)</span> Compression and speed</h2>
+      <div id="tradeoff">
+        <svg id="plot" role="group" aria-label="Kodak compression ratio versus server round-trip throughput. Select a point for details."></svg>
+        <div id="point-info" hidden></div>
+      </div>
+      <figcaption>Of the three modes, <strong>IPR-I</strong> compresses Kodak images the most. <strong>IPR-L</strong> is fastest, reaching <strong>366&nbsp;MB/s</strong> for a full encode–decode cycle on the server using DIV2K.</figcaption>
+    </figure>
+    <figure>
+      <h2><span>Fig. 7</span> Deployment scenarios</h2>
+      <div class="deployment">
+        <img src="assets/figures/deployment.png" width="633" height="498" alt="A server sends IPR-I files to two devices. Device A uses IPR-L locally and exchanges IPR-L+MDL files with Device B.">
+      </div>
+      <figcaption><strong>IPR-I</strong> fits each image once on the server. <strong>IPR-L</strong> reuses a local table. <strong>IPR-L+MDL</strong> packs a compact tree into the file for sharing.</figcaption>
+    </figure>
   </section>
 
   <section id="abstract">

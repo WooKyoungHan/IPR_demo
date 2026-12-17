@@ -16,10 +16,11 @@ let drawn = -1;
 
 function showFrame(source) {
   if(screens.hidden) return;
-  const width = (source.videoWidth || source.naturalWidth)/2;
+  const width = (source.videoWidth || source.naturalWidth)/(active.baseline?2:1);
   const height = source.videoHeight || source.naturalHeight;
   if(!width || !height) return;
-  displays.forEach((ctx,i)=>{
+  const panels=active.baseline ? displays : [displays[1]];
+  panels.forEach((ctx,i)=>{
     if(ctx.canvas.width!==width || ctx.canvas.height!==height) {
       ctx.canvas.width=width;
       ctx.canvas.height=height;
@@ -40,27 +41,38 @@ function update(t = video.currentTime) {
   if (!seeking) seek.value = Math.round(progress * 10000);
   seek.setAttribute('aria-valuetext',format(elapsed,1) + ' ms');
   player.style.setProperty('--progress',seek.value/100+'%');
-  document.querySelector('.baseline meter').value = Math.min(elapsed/active.baseline.ms,1);
+  if(active.baseline) document.querySelector('.baseline meter').value = Math.min(elapsed/active.baseline.ms,1);
   document.querySelector('.ours meter').value = Math.min(elapsed/active.ours.ms,1);
-  if (!screens.hidden && video.readyState>=2 && !video.seeking && drawn!==Math.floor(t*30)) {
+  const frame = active.baseline ? Math.floor(t*30) : Math.round(t*1000);
+  if (!screens.hidden && video.readyState>=2 && !video.seeking && drawn!==frame) {
     showFrame(video);
-    drawn=Math.floor(t*30);
+    drawn=frame;
   }
 }
 
 function present(d, illustrated, scene) {
   const ref=d.baseline, ours=d.ours, model=ours.name||'IPR-I';
-  const watch=d.id==='watch';
+  const solo=!ref;
+  player.classList.toggle('solo',solo);
+  seek.setAttribute('aria-label',solo?'Seek IPR-L decoding':'Seek comparison');
+  $('direct-clip').textContent=solo?'Download the IPR-L clip':'Download the comparison clip';
   const samples=d.width*d.height*3;
-  const ratio = watch ? ((1-ours.bpsp/ref.bpsp)*100).toFixed(1)+'% smaller' :
+  const ratio = solo ? '' :
     (ref.estimated?'≈ ':'')+(ref.ms/ours.ms).toFixed(1)+'× faster';
   const rateText = m => format(m.ms,m.ms>=1000?1:2)+' ms';
-  const label = watch ? 'Kodak '+scene : 'DIV2K '+scene;
-  document.querySelector('.baseline h2').textContent=ref.name;
+  const label = solo ? 'Kodak '+scene : 'DIV2K '+scene;
+  document.querySelector('.baseline h2').textContent=ref?.name || '';
   $('ipr-name').textContent=model;
   $('ratio').textContent=ratio;
-  for(const [m,cls,name] of [[ours,'.ours',model],[ref,'.baseline',ref.name]]) {
+  $('ratio').hidden=solo;
+  for(const [m,cls,name] of [[ours,'.ours',model],[ref,'.baseline',ref?.name]]) {
     const duration=document.querySelector('.names '+cls+' .duration');
+    if(!m) {
+      duration.textContent='';
+      document.querySelector('.measurements '+cls+' b').textContent='';
+      document.querySelector('.measurements '+cls+' span').textContent='';
+      continue;
+    }
     duration.textContent=rateText(m);
     if(m.estimated) {
       const estimate=document.createElement('em');
@@ -80,9 +92,9 @@ function present(d, illustrated, scene) {
   $('swap-image').textContent = illustrated ? 'Show measured image' : 'Show scene '+d.scene;
   let note=illustrated ? label+' illustrates playback. ' : '';
   let method, timing;
-  if(watch){
-    note='Kodak24 averages. PNG decodes faster. IPR-L uses '+ratio.split(' ')[0]+' fewer file bytes with the shared table installed.';
-    method='Each Kodak image is center-cropped and resized to 256 × 256. The watch uses libpng level 9 on one thread and IPR-L on two. Times reflect mean warmed decoding across 24 images. The file-size reduction uses the unrounded rates of 3.8780 and 2.9730 bpsp.';
+  if(solo){
+    note='IPR-L decodes a 256 × 256 image in 47 ms on average across Kodak24.';
+    method='The Apple Watch SE 2 uses two CPU threads and a preinstalled lookup table. Results are averages over 24 center-cropped Kodak images resized to 256 × 256 after warm-up.';
   } else if(ref.estimated){
     const fsar=ref.name==='FSAR';
     note+='IPR-I was measured on DIV2K 0801. '+(fsar ? 'FSAR uses the adjusted throughput in Table 1.' : 'OmniZip-S time is projected from Kodak 01 throughput.');
@@ -98,8 +110,11 @@ function present(d, illustrated, scene) {
     'Playback slows until IPR-I finishes, then switches to '+(d.tailSpeed?d.tailSpeed+'× speed':'real time')+' at the default setting.';
   $('scene-note').textContent=note;
   $('method').textContent=method;
-  $('playback-note').textContent='The row reveal and bit-plane previews illustrate progress on a shared clock. '+timing+' The timer shows elapsed decoding time.';
-  video.setAttribute('aria-label',label+'. On '+d.label+', '+ref.name+' '+(ref.estimated?'estimated at ':'takes ')+rateText(ref)+' and '+model+' takes '+rateText(ours)+'. '+note);
+  $('playback-note').textContent=solo ?
+    'At 1×, the bit-plane animation reaches the full image at 47 ms. Drag the timeline to inspect individual stages.' :
+    'The row reveal and bit-plane previews illustrate progress on a shared clock. '+timing+' The timer shows elapsed decoding time.';
+  video.setAttribute('aria-label',solo ? label+' on '+d.label+'. '+note :
+    label+'. On '+d.label+', '+ref.name+' '+(ref.estimated?'estimated at ':'takes ')+rateText(ref)+' and '+model+' takes '+rateText(ours)+'. '+note);
 }
 function render() {
   update();
@@ -123,7 +138,7 @@ async function choose(i, showInput=false, initial=false) {
   const d = active;
   const illustrated = Boolean(d.input && !actual && d.input!==d.scene);
   const scene = illustrated || !d.input ? d.scene : d.input;
-  const asset = 'assets/media/'+d.id+(d.input && d.input!==d.scene && actual ? '-input':'');
+  const asset = 'assets/media/'+(d.clip||d.id)+(d.input && d.input!==d.scene && actual ? '-input':'');
   tabs.forEach((el,j)=>el.setAttribute('aria-pressed',j===index));
   $('slide-index').textContent = String(index+1).padStart(2,'0')+' / '+String(devices.length).padStart(2,'0');
   present(d,illustrated,scene);
@@ -143,21 +158,32 @@ async function choose(i, showInput=false, initial=false) {
   movie.style.aspectRatio=framed?'':(d.width*2)+' / '+d.height;
   screens.hidden=!framed;
   drawn=-1;
-  video.poster=asset+'.webp';
+  // Keep both panes at the same neutral start while the video loads.
+  video.removeAttribute('poster');
+  if(reduced.matches) video.poster=asset+'.webp';
   if(framed) {
-    const poster=new Image();
-    for(const ctx of displays) ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
-    poster.onload=()=>{if(request===download && video.readyState<2)showFrame(poster);};
-    poster.src=video.poster;
+    for(const ctx of displays) {
+      ctx.canvas.width=d.width/(d.baseline?2:1);
+      ctx.canvas.height=d.height/(d.baseline?2:1);
+      ctx.fillStyle='#9ea7b2';
+      ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);
+    }
+    if(reduced.matches){
+      const poster=new Image();
+      poster.onload=()=>{if(request===download && !video.currentTime && !wantsPlay)showFrame(poster);};
+      poster.src=video.poster;
+    }
   }
-  $('direct-clip').href = $('clip-link').href = asset+'.mp4';
+  const clip=new URL(asset+'.mp4',document.baseURI);
+  if(clip.protocol!=='blob:') clip.search='?v=2';
+  $('direct-clip').href = $('clip-link').href = clip.href;
   if(!initial) wantsPlay = !reduced.matches;
   update(0);
   // A local object URL also permits arbitrary seeking on static servers
   // that return HTTP 200 for Range requests.
   seek.disabled=true;
   try {
-    const response=await fetch(asset+'.mp4',{signal:request.signal});
+    const response=await fetch(clip,{signal:request.signal});
     if(!response.ok) throw Error('Video unavailable');
     const blob=await response.blob();
     if(request!==download) return;
@@ -181,7 +207,6 @@ video.onerror = () => {if(videoURL){$('play-error').hidden=false;icon(false);}};
 video.onloadedmetadata = () => {
   seek.disabled=false;
   video.playbackRate=Number($('speed').value);
-  if(!wantsPlay && !video.currentTime) video.currentTime=active.stretch?seconds(active)*.82:(intro+seconds(active))*.5;
 };
 $('speed').onchange = e=>{video.playbackRate=Number(e.target.value);};
 $('play').onclick = toggle;

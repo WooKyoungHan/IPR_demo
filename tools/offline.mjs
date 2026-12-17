@@ -22,7 +22,7 @@ for(const type of ['inter','manrope']){
 }
 html=local(html,'<link rel="stylesheet" href="style.css">','<style>'+style+'</style>');
 html=local(html,'assets/mark.svg',inline('assets/mark.svg','image/svg+xml'));
-html=local(html,' poster="assets/media/server.webp"','');
+html=local(html,'assets/figures/deployment.png',inline('assets/figures/deployment.png','image/png'));
 for (const file of readdirSync(root+'assets/devices')) {
   const path='assets/devices/'+file;
   html=local(html,path,inline(path,'image/svg+xml'));
@@ -76,7 +76,7 @@ lab=local(lab,'worker.postMessage(payload,','worker.postMessage({...payload,asse
 lab=local(lab,"new URL('./submission/samples/'+name,import.meta.url)","loadAsset('submission/samples/'+name)");
 lab=local(lab,'The 7 MB shared table is downloaded once','The 7 MB shared table is bundled here');
 const js=loadAsset.toString()+'\n('+bindLinks.toString()+')();\n'+boot+
-  '(()=>{'+source('measurements.mjs')+main+'})();\n(()=>{'+lab+'})();';
+  '(()=>{'+source('measurements.mjs')+main+'})();\n(()=>{'+text('figures.js')+'})();\n(()=>{'+lab+'})();';
 html=local(html,'</body>',tags+'\n<script type="module">'+js+'</script>\n</body>');
 writeFileSync(target,html);
 console.log(target,html.length);

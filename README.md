@@ -30,11 +30,11 @@ The carousel supports device tabs, previous/next buttons, horizontal swipes, key
 | MacBook Air M3 | DIV2K 0801, 1920 × 1280 | 0808 or 0801 | FSAR ≈489.24 ms | IPR-I 301.35 ms |
 | iPhone 13 Pro | DIV2K 0801, 1920 × 1280 | 0814 or 0801 | OmniZip-S ≈70017.09 ms | IPR-I 860.18 ms |
 | Raspberry Pi 5 | DIV2K 0801, 1920 × 1280 | 0805 or 0801 | FSAR ≈2413.36 ms | IPR-I 1726.80 ms |
-| Apple Watch SE 2 | Kodak24 mean, 256 × 256 | Kodak 03 | PNG 9.77 ms | IPR-L 47.00 ms |
+| Apple Watch SE 2 | Kodak24 mean, 256 × 256 | Kodak 03 | — | IPR-L 47.00 ms |
 
-The three L3C comparisons use measured times and file sizes on matched crops. Mac, iPhone and Pi use 90 measured IPR-I CPU decodes per device. The ≈ symbol marks estimates for their reference codecs. FSAR throughput comes from dummy-weight runs adjusted to the published compressed size. OmniZip-S throughput combines model and coder times on Kodak 01. The player projects each throughput to 7.3728 MB of RGB data. On the watch, PNG decodes faster and IPR-L files are 23.3% smaller on average with the shared table installed.
+The three L3C comparisons use measured times and file sizes on matched crops. Mac, iPhone and Pi use 90 measured IPR-I CPU decodes per device. The ≈ symbol marks estimates for their reference codecs. FSAR throughput comes from dummy-weight runs adjusted to the published compressed size. OmniZip-S throughput combines model and coder times on Kodak 01. The player projects each throughput to 7.3728 MB of RGB data. The Apple Watch slide shows IPR-L alone with the shared table installed.
 
-The videos illustrate decoding with RGB rows and successive coefficient prefixes. Select **Show measured image** to switch an illustrative DIV2K scene to the benchmark crop. Both sides follow the same clock in `measurements.mjs`. The L3C and iPhone comparisons slow the first 1.1 seconds of playback, then advance at real time for L3C or 10× for iPhone. Mac, Pi and Watch use constant slow motion. Input MB/s uses decimal units and uncompressed RGB8 length. The rate denominator is the number of RGB samples. The decoder demo below the abstract uses real bitstreams in the portable profile.
+The videos illustrate decoding with RGB rows and successive coefficient prefixes. Select **Show measured image** to switch an illustrative DIV2K scene to the benchmark crop. Both sides follow the same clock in `measurements.mjs`. The L3C and iPhone comparisons slow the first 1.1 seconds of playback, then advance at real time for L3C or 10× for iPhone. Mac and Pi use constant slow motion. At 1× the watch reaches the final image at 47 ms, then holds it for viewing. The timeline lets you inspect each bit plane. Input MB/s uses decimal units and uncompressed RGB8 length. The rate denominator is the number of RGB samples. The decoder demo below the abstract uses real bitstreams in the portable profile.
 
 Existing measurement records in the research archive, relative to `experiments/results/`:
 
@@ -49,6 +49,10 @@ For video regeneration, install Node 22+, a C compiler, FFmpeg with libx264 and 
 ```sh
 node tools/render.mjs /path/to/DIV2K_valid_HR /path/to/kodak
 ```
+
+## Figures
+
+Figure 2(a) uses the original plot data. Each point gives the Kodak24 compression ratio (8 divided by bits per subpixel) and the round-trip throughput (raw MB divided by total encode and decode time). The JPEG-XL, WebP and PNG curves use Kodak24 timings. The other points use a 1920 × 1280 DIV2K server benchmark. Select a marker to see its values. The three IPR modes use the colors from the deployment diagram in Figure 7.
 
 ## Local demos
 

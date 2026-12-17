@@ -59,7 +59,7 @@ h2{font-size:33px;letter-spacing:-.045em;line-height:1.2;font-weight:750}
 #ratio,#verified{background:var(--mint);color:#00684e;font-size:12px;font-weight:650;padding:5px 9px;border-radius:6px;white-space:nowrap}
 .duration{margin-left:auto;font-size:18px;letter-spacing:-.038em;font-weight:620;font-variant-numeric:tabular-nums}
 .movie{aspect-ratio:5/2;position:relative;cursor:pointer;isolation:isolate;overflow:hidden;--inner:12px}
-video{width:100%;height:100%;object-fit:fill;display:block;background:#e0e6e4}
+video{width:100%;height:100%;object-fit:fill;display:block;background:#9ea7b2}
 .movie video{border-radius:var(--inner)}
 #divider{position:absolute;inset:0 auto 0 50%;transform:translateX(-50%);width:var(--gap);background:white}
 #divider::before,#divider::after{content:'';background:transparent;position:absolute;width:var(--inner);top:0;bottom:0}
@@ -305,3 +305,52 @@ footer{padding:22px 0 32px;border-top:1px solid var(--line);font-size:13px;color
 [data-model=iphone] .screen{border-radius:5cqw;background:#111519}
 [data-model=iphone] .screen::after{left:-.5cqw;top:30%;height:40%;width:3.8cqw;background:radial-gradient(circle at 58% 26%,#283348,#090c10 .68cqw);border-radius:0 1.3cqw 1.3cqw 0}
 [data-model=iphone] .body i{height:.48cqw;width:25%;bottom:3cqw;background:#f9f9f9cc;border-radius:.3cqw}
+
+/* A single watch face uses the full playback area. */
+#player.solo .pair{grid-template-columns:1fr}
+#player.solo .baseline,#player.solo .stage:first-child,#player.solo h2 span{display:none}
+#player.solo .duration{flex:0 0 auto}
+.solo .movie{aspect-ratio:2.75;border-radius:var(--inner);background:radial-gradient(ellipse at center,#fafcfc,#edf1f3)}
+.solo .shells{max-width:50%;margin:auto}
+.solo .stage{background:none}
+@media(max-width:740px){
+  .solo .movie{aspect-ratio:1.55}
+  .solo .shells{max-width:87%}
+  .solo .measurements .ours{flex-direction:row;flex-wrap:wrap;justify-content:space-between}
+  .solo .measurements meter{width:100%}
+}
+
+/* Paper figures */
+#figures{border-block:1px solid var(--line);margin-top:55px;padding:42px 0;display:grid;grid-template-columns:1.5fr 1fr;gap:5%}
+#figures figure{margin:0;min-width:0;display:grid;grid-template-rows:auto 1fr auto;gap:20px}
+#figures h2{display:flex;align-items:baseline;gap:12px;font-size:23px;letter-spacing:-.034em}
+#figures h2 span{font:650 14px Inter,sans-serif;color:var(--accent);letter-spacing:-.025em;white-space:nowrap}
+#figures figcaption{font-size:15px;line-height:1.6;color:#435155;text-wrap:pretty}
+#figures strong{font-weight:660;color:var(--ink);white-space:nowrap}
+@media(min-width:891px){
+  #figures{column-gap:5%;row-gap:20px}
+  #figures figure{grid-row:span 3;grid-template-rows:subgrid}
+}
+#figures .deployment{display:grid;place-items:center}
+.deployment img{display:block;width:min(100%,420px);height:auto}
+#tradeoff{position:relative;align-self:center}
+#plot{display:block;width:100%;height:auto;stroke:none;fill:currentColor;overflow:visible}
+#plot .point{cursor:pointer;outline:none}
+#plot .focus-ring{stroke:transparent;fill:none}
+#plot .point:is(:hover,:focus,.picked) .focus-ring{stroke:currentColor;stroke-width:1.3}
+#plot .item-label{paint-order:stroke;stroke:white;stroke-width:3;stroke-linejoin:round}
+#point-info{position:absolute;background:#15262b;color:white;border-radius:8px;font-size:12px;padding:10px 12px;box-shadow:0 4px 14px #10252724;line-height:1.6;pointer-events:none;white-space:pre;z-index:1}
+#point-info div::first-line{font-size:13px;font-weight:680}
+#point-info div+div{border-top:1px solid #567377;margin-top:7px;padding-top:6px}
+#figures+#abstract{margin-top:54px}
+@media(max-width:890px){
+  #figures{grid-template-columns:1fr;gap:42px;margin:42px auto 0;padding:35px 0;max-width:650px}
+  #figures figure{gap:17px}
+  #figures h2{font-size:21px;gap:10px}
+  #figures h2 span{font-size:13px}
+  #figures figcaption{font-size:14px}
+  #figures+#abstract{margin-top:40px}
+}
+@media(max-width:370px){
+  #figures h2{font-size:18px}
+}

@@ -36,14 +36,13 @@ export const devices = [
     ours:b4(1726.7985564888888), stretch:1.6
   },
   {
-    id:'watch', label:'Apple Watch', chip:'Apple Watch SE 2 · S8', scene:'03',
-    dataset:'Kodak24', width:256, height:256, stretch:100,
-    baseline:{ name:'PNG', ms:196.608/20.1236, bpsp:3.8780, runs:24 },
+    id:'watch', clip:'watch-iprl', label:'Apple Watch', chip:'Apple Watch SE 2 · S8', scene:'03',
+    dataset:'Kodak24', width:256, height:256, stretch:1,
     ours:{ name:'IPR-L', ms:47, bpsp:2.9730, runs:24 }
   },
 ];
 export const intro=1.10, hold=.75;
-export const last = d => Math.max(d.baseline.ms,d.ours.ms);
+export const last = d => Math.max(d.baseline?.ms ?? 0,d.ours.ms);
 export const seconds = d => d.stretch ? last(d)*d.stretch/1000 :
   intro+(last(d)-d.ours.ms)/1000/(d.tailSpeed||1);
 export function clock(d,t) {
