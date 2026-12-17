@@ -43,6 +43,7 @@ function paint({pixels,width,height,bits}) {
 }
 function display(name,data) {
   const {file,width,height,bits,method,verification}=data;
+  if(mode==='decode') $('demo-focus').textContent=method==='IPR-L'?'Shared-table decoding':'Self-contained decoding';
   message.hidden=true;
   paint(data);
   const bytes=file.byteLength, raw=width*height*3*(bits/8);
@@ -148,6 +149,7 @@ async function run(file=null) {
 function selectMode(next) {
   const isEncode=next==='encode';
   mode=next;
+  $('demo-focus').textContent=isEncode?'On-device encoding':'Self-contained decoding';
   clear();
   $('decode').setAttribute('aria-pressed',!isEncode);
   $('encode').setAttribute('aria-pressed',isEncode);

@@ -47,7 +47,10 @@ for (const name of samples) {
 }
 const html=await readFile(asset('index.html'),'utf8');
 assert.equal((html.match(/<figure>/g)||[]).length,2);
-assert(html.indexOf('id="figures"')<html.indexOf('id="abstract"'));
+assert.deepEqual([...html.matchAll(/<section id="([^"]+)"/g)].map(m=>m[1]),
+  ['comparison','demo','abstract','figures']);
+assert.match(html,/TL;DR/);
+assert.doesNotMatch(html,/Timing details|Fig\.\s*\d/i);
 assert.deepEqual([...html.matchAll(/src="assets\/devices\/(\w+)\.svg"/g)].map(m=>m[1]),devices.map(d=>d.id));
 assert.doesNotMatch(html,/\.pdf\b/i);
 assert(html.includes('href="https://openreview.net/forum?id=y9LJythU4T"'));

@@ -84,35 +84,23 @@ function present(d, illustrated, scene) {
     amounts.querySelector('meter').setAttribute('aria-label',name+' progress');
     amounts.querySelector('b').textContent=format(rate,rate<1?4:2)+' MB/s';
     const size=amounts.querySelector('span');
-    size.textContent=m.estimated?'Table 1 estimate':(m.bpsp ?? m.bytes*8/samples).toFixed(3)+' bpsp';
+    size.textContent=m.estimated?'Estimate':(m.bpsp ?? m.bytes*8/samples).toFixed(3)+' bpsp';
     size.title=m.bytes?format(m.bytes,0)+' bytes':'';
   }
   $('device-caption').textContent=d.chip+' · '+label+' · '+d.width+' × '+d.height;
   $('swap-image').hidden = !d.input || d.scene===d.input;
   $('swap-image').textContent = illustrated ? 'Show measured image' : 'Show scene '+d.scene;
   let note=illustrated ? label+' illustrates playback. ' : '';
-  let method, timing;
   if(solo){
     note='IPR-L decodes a 256 × 256 image in 47 ms on average across Kodak24.';
-    method='The Apple Watch SE 2 uses two CPU threads and a preinstalled lookup table. Results are averages over 24 center-cropped Kodak images resized to 256 × 256 after warm-up.';
   } else if(ref.estimated){
-    const fsar=ref.name==='FSAR';
-    note+='IPR-I was measured on DIV2K 0801. '+(fsar ? 'FSAR uses the adjusted throughput in Table 1.' : 'OmniZip-S time is projected from Kodak 01 throughput.');
-    method='IPR-I is the mean of 90 CPU file-to-RGB decodes of the B4 stream. '+
-      (fsar ? 'FSAR uses a dummy-weight run adjusted to the published compressed size, assuming latency scales with file length. This favors FSAR.' :
-      'The OmniZip-S estimate combines model and coder times on Kodak 01 and scales them to the DIV2K crop by raw byte count.')+
-      ' The estimated time divides the 7.3728 MB input by the reference throughput. No reference file size is inferred.';
-  } else {
-    if(illustrated) note+='Measurements use DIV2K '+d.input+' at the same resolution.';
-    method='Mean time to decode DIV2K '+d.input+' from a compressed file to RGB after warm-up. L3C used '+ref.runs+' runs and IPR-I used '+ours.runs+'. Model loading and start-up are excluded. IPR-I includes per-image probability table construction.';
+    note+='IPR-I was measured on DIV2K 0801. '+(ref.name==='FSAR' ?
+      'FSAR time is estimated from a dummy-weight run adjusted for file size.' :
+      'OmniZip-S time is projected from Kodak 01 throughput.');
+  } else if(illustrated) {
+    note+='Measurements use DIV2K '+d.input+' at the same resolution.';
   }
-  timing=d.stretch?'Both sides play '+d.stretch+'× slower than real time at the default speed.' :
-    'Playback slows until IPR-I finishes, then switches to '+(d.tailSpeed?d.tailSpeed+'× speed':'real time')+' at the default setting.';
   $('scene-note').textContent=note;
-  $('method').textContent=method;
-  $('playback-note').textContent=solo ?
-    'At 1×, the bit-plane animation reaches the full image at 47 ms. Drag the timeline to inspect individual stages.' :
-    'The row reveal and bit-plane previews illustrate progress on a shared clock. '+timing+' The timer shows elapsed decoding time.';
   video.setAttribute('aria-label',solo ? label+' on '+d.label+'. '+note :
     label+'. On '+d.label+', '+ref.name+' '+(ref.estimated?'estimated at ':'takes ')+rateText(ref)+' and '+model+' takes '+rateText(ours)+'. '+note);
 }
@@ -239,10 +227,6 @@ $('scene').addEventListener('pointerup',e=>{
   else if(Math.abs(dx)+Math.abs(dy)<10 && e.target.closest('.movie')) toggle();
 });
 $('scene').onpointercancel=()=>{contact=null;};
-$('info-toggle').onclick = e=>{
-  $('timing').hidden=!$('timing').hidden;
-  e.currentTarget.setAttribute('aria-expanded',!$('timing').hidden);
-};
 function fullLabel(){
   const full = Boolean(document.fullscreenElement)||player.classList.contains('enlarged');
   $('expand').setAttribute('aria-label',full?'Exit full screen':'Full screen');

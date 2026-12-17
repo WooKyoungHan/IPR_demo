@@ -18,7 +18,7 @@ a:hover,button:hover{color:var(--accent)}
 ::selection{background:#c9f0dc}
 .wrap{width:min(1060px,91%);margin-inline:auto}
 .mast{border-bottom:1px solid #e9edec}
-.mast .wrap,nav,.brand,.button,.device-bar,.pager,#devices,#devices button,.controls,.caption,.section-heading,.lab-nav,.local,.below-lab,.below-lab a,.result-title,.files,footer,#info-toggle,.icon-btn{display:flex;align-items:center}
+.mast .wrap,nav,.brand,.button,.device-bar,.pager,#devices,#devices button,.controls,.caption,.section-heading,.lab-nav,.local,.below-lab,.below-lab a,.result-title,.files,footer,#clip-link,.icon-btn{display:flex;align-items:center}
 .mast .wrap,.device-bar,.section-heading,.below-lab,.result-title,footer{justify-content:space-between}
 .mast .wrap{height:70px}
 .brand{font:800 25px var(--display);gap:10px;letter-spacing:-1px}
@@ -29,7 +29,12 @@ nav{gap:32px;color:#435057;font-size:14px;font-weight:520}
 .button.dark:hover{background:#085541}
 nav .button{padding:9px 16px;gap:8px;border-radius:24px}
 nav .button svg{width:16px}
-.intro{text-align:center;padding:37px 0 32px}
+.intro{text-align:center;padding:37px 0 39px}
+.summary-line{max-width:790px;margin:22px auto 0;color:#33474a;font-size:17px;line-height:1.65;letter-spacing:-.014em;text-wrap:balance}
+.summary-line strong{display:inline-block;color:#00694f;background:var(--mint);border-radius:5px;padding:2px 7px;margin-right:4px;font-size:.8em;letter-spacing:.01em;line-height:1.5;vertical-align:.08em}
+.section-label{display:block;margin-bottom:5px;color:var(--accent);font:660 14px/1.35 Inter,sans-serif;letter-spacing:-.01em;text-wrap:nowrap}
+.device-bar,.section-heading{align-items:flex-end}
+@media(min-width:890px){.summary-line span{display:block}}
 h1,h2{font-family:var(--display);text-wrap:balance}
 h1{font-size:clamp(31px,3.58vw,47px);line-height:1.15;letter-spacing:-.048em;font-weight:760}
 .authors,.institutions{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;line-height:1.45}
@@ -82,19 +87,17 @@ meter::-moz-meter-bar{background:var(--color)}
 .controls select{border:0;background:transparent;padding:6px 0 6px 4px}
 #timer{width:67px}
 .caption{gap:10px 16px;flex-wrap:wrap;font-size:13px;color:var(--sub);line-height:1.5}
-#info-toggle{gap:5px;margin-left:auto;color:var(--sub)}
-#info-toggle svg{width:16px}
-#swap-image,#use-example,#timing a,.error a{color:var(--accent);font-weight:570}
-#info-toggle:hover,#use-example:hover,#timing a:hover,#swap-image:hover,.below-lab a:hover{text-decoration:underline}
-#timing{margin-top:16px;padding:18px 20px;border:1px solid var(--line);border-radius:12px;font-size:14px;line-height:1.6;color:#48585c}
-#timing p+p{margin-top:8px}
+#clip-link{gap:5px;margin-left:auto;color:var(--sub)}
+#clip-link svg{width:16px}
+#swap-image,#use-example,.error a{color:var(--accent);font-weight:570}
+#clip-link:hover,#use-example:hover,#swap-image:hover,.below-lab a:hover{text-decoration:underline}
 #player:fullscreen,#player.enlarged{display:flex;flex-direction:column;justify-content:center;padding-inline:max(4vw, (100vw - (100dvh - 205px)*2.5)/2)}
 #player.enlarged{position:fixed;inset:0;z-index:10}
 body:has(.enlarged){overflow:hidden}
-#abstract{margin:74px auto 0;max-width:825px}
+#abstract{margin:52px auto 0;max-width:825px}
 #abstract h2{text-align:center;margin-bottom:22px}
 #abstract p{font-size:17px;line-height:1.79;color:#39474b;letter-spacing:-.009em;text-wrap:pretty}
-#demo{border-top:1px solid var(--line);margin:69px 0 64px;padding-top:56px}
+#demo{border-block:1px solid var(--line);margin:50px 0 0;padding:42px 0}
 .lab{border:1px solid #d9e2de;border-radius:16px;margin-top:24px;box-shadow:0 8px 35px #002b1707;overflow:hidden}
 .lab-nav{border-bottom:1px solid var(--line);padding-inline:30px;gap:28px}
 .lab-nav button{font-size:15px;padding:20px 0;line-height:1.4;color:var(--sub);font-weight:580;border-bottom:3px solid transparent}
@@ -147,8 +150,10 @@ footer{padding:22px 0 32px;border-top:1px solid var(--line);font-size:13px;color
   .brand img{width:26px;height:26px}
   nav{gap:15px;font-size:13px}
   nav .button{padding:7px 11px;gap:4px;font-size:13px}
-  nav a[href="#comparison"]{display:none}
-  .intro{padding:30px 0 25px}
+  nav a[href="#comparison"],nav a[href="#figures"]{display:none}
+  .intro{padding:30px 0 29px}
+  .summary-line{margin-top:17px;font-size:15px;line-height:1.58}
+  .section-label{font-size:12px;margin-bottom:3px}
   h1{font-size:clamp(26px,5.6vw,35px);letter-spacing:-.042em}
   h1 br{display:none}
   .authors{font-size:14px;gap:4px 13px}
@@ -169,12 +174,12 @@ footer{padding:22px 0 32px;border-top:1px solid var(--line);font-size:13px;color
   #timer{width:56px}
   .icon-btn{width:30px;height:30px}
   .caption{font-size:12px;gap:6px 10px}
-  #info-toggle{margin:0}
+  #clip-link{margin:0}
   #abstract{margin-top:46px}
   h2{font-size:27px}
   #abstract h2{margin-bottom:17px}
   #abstract p{font-size:15px;line-height:1.72}
-  #demo{margin:40px 0;padding-top:36px}
+  #demo{margin:36px 0 0;padding:32px 0}
   .workspace{grid-template-columns:minmax(0,1fr);padding:18px;gap:20px}
   #dropzone{min-height:128px;padding:14px}
   .lab-nav{gap:20px;padding:0 18px}
@@ -197,9 +202,11 @@ footer{padding:22px 0 32px;border-top:1px solid var(--line);font-size:13px;color
   .lab{margin-top:17px}
   .section-heading .button{font-size:12px;padding:9px;gap:6px}
   .below-lab{gap:14px}
-  #timing{font-size:13px}
 }
 @media(max-width:405px){
+  .section-heading h2{min-width:0;white-space:nowrap}
+  .section-heading .section-label{margin-bottom:10px}
+  .section-heading .button{flex:none}
   #ratio{font-size:10px;padding:3px 4px}
   .names h2{font-size:14px}
   .ours h2 span{display:none}
@@ -214,6 +221,8 @@ footer{padding:22px 0 32px;border-top:1px solid var(--line);font-size:13px;color
   .lab-nav{gap:10px;padding-inline:12px}
   .lab-nav button{font-size:13px}
   .section-heading h2{font-size:23px}
+  .section-heading .button svg{display:none}
+  .section-label{font-size:11px}
   .workspace{padding:12px}
 }
 @media(prefers-reduced-motion:reduce){
@@ -262,7 +271,7 @@ footer{padding:22px 0 32px;border-top:1px solid var(--line);font-size:13px;color
   #devices button{font-size:clamp(10px,2.86vw,13px);width:calc(25% - 2.5px);letter-spacing:-.035em}
   #devices small{display:none}
   #comparison-title{font-size:18px}
-  .intro{padding-bottom:21px}
+  .intro{padding-bottom:27px}
   .names .duration{font-size:13px}
   .mast nav{gap:12px}
   #ratio{font-size:clamp(9px,2.3vw,11px);padding:4px;letter-spacing:-.02em}
@@ -321,10 +330,9 @@ footer{padding:22px 0 32px;border-top:1px solid var(--line);font-size:13px;color
 }
 
 /* Paper figures */
-#figures{border-block:1px solid var(--line);margin-top:55px;padding:42px 0;display:grid;grid-template-columns:1.5fr 1fr;gap:5%}
+#figures{border-top:1px solid var(--line);margin-top:55px;padding:42px 0;display:grid;grid-template-columns:1.5fr 1fr;gap:5%}
 #figures figure{margin:0;min-width:0;display:grid;grid-template-rows:auto 1fr auto;gap:20px}
-#figures h2{display:flex;align-items:baseline;gap:12px;font-size:23px;letter-spacing:-.034em}
-#figures h2 span{font:650 14px Inter,sans-serif;color:var(--accent);letter-spacing:-.025em;white-space:nowrap}
+#figures h2{font-size:23px;letter-spacing:-.034em}
 #figures figcaption{font-size:15px;line-height:1.6;color:#435155;text-wrap:pretty}
 #figures strong{font-weight:660;color:var(--ink);white-space:nowrap}
 @media(min-width:891px){
@@ -342,14 +350,11 @@ footer{padding:22px 0 32px;border-top:1px solid var(--line);font-size:13px;color
 #point-info{position:absolute;background:#15262b;color:white;border-radius:8px;font-size:12px;padding:10px 12px;box-shadow:0 4px 14px #10252724;line-height:1.6;pointer-events:none;white-space:pre;z-index:1}
 #point-info div::first-line{font-size:13px;font-weight:680}
 #point-info div+div{border-top:1px solid #567377;margin-top:7px;padding-top:6px}
-#figures+#abstract{margin-top:54px}
 @media(max-width:890px){
   #figures{grid-template-columns:1fr;gap:42px;margin:42px auto 0;padding:35px 0;max-width:650px}
   #figures figure{gap:17px}
-  #figures h2{font-size:21px;gap:10px}
-  #figures h2 span{font-size:13px}
+  #figures h2{font-size:21px}
   #figures figcaption{font-size:14px}
-  #figures+#abstract{margin-top:40px}
 }
 @media(max-width:370px){
   #figures h2{font-size:18px}
