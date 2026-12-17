@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Compare IPR-I and L3C decoding across three devices, decode the supplementary files, and try lossless IPR-L compression in your browser.">
+  <meta name="theme-color" content="#ffffff">
+  <title>IPR — Self-Contained Probability Representation for Deployable Lossless Image Compression</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="comparison.js"></script>
+  <script type="module" src="demo.js"></script>
+</head>
+<body id="top">
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path class="solid" d="M6 4a1 1 0 0 1 1.6-.8l12 8a1 1 0 0 1 0 1.6l-12 8A1 1 0 0 1 6 20Z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path class="solid" d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2.4 7.5"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="3.5" width="18" height="7" rx="2"/><rect x="3" y="13.5" width="18" height="7" rx="2"/><path d="M6.5 7h.4m-.4 10h.4m8-10h2.5M15 17h2.5"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M3 12 6 5a2 2 0 0 1 2-1h8a2 2 0 0 1 2 1l3 7M6.5 16h.4m8.5 0h2"/><rect x="2" y="11" width="20" height="9" rx="2.5"/></symbol>
+  <symbol id="i-jetson" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3M7 8l5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zm-4 9 3 3 5-5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M7 7 2 12l5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+</svg>
+<header class="mast">
+  <div class="wrap">
+    <a class="brand" href="#top"><img width="31" height="31" src="assets/mark.svg" alt="">IPR</a>
+    <nav aria-label="Project">
+      <a href="#comparison">Comparison</a><a href="#abstract">Abstract</a><a href="#demo">Live demo</a>
+      <a class="button dark" href="https://openreview.net/forum?id=y9LJythU4T" target="_blank" rel="noopener">OpenReview <svg><use href="#i-ext"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <header class="intro">
+    <h1>Self-Contained Probability Representation<br> for Deployable Lossless Image Compression</h1>
+    <p class="authors">
+      <span>Woo Kyoung Han<sup>1,2</sup></span>
+      <span>Hyunmin Cho<sup>1</sup></span>
+      <span>Donghyeon Choi<sup>1</sup></span>
+      <span>Jaeha Kung<sup>1,*</sup></span>
+      <span>Donggyu Sim<sup>3,*</sup></span>
+      <span>Kyong Hwan Jin<sup>1,*</sup></span>
+    </p>
+    <p class="institutions"><span><sup>1</sup>Korea University</span><span><sup>2</sup>Soongsil University</span><span><sup>3</sup>Kwangwoon University</span></p>
+  </header>
+
+  <section id="comparison" aria-label="L3C and IPR-I decoding comparison" tabindex="-1">
+    <div class="device-bar">
+      <div id="devices" role="group" aria-label="Choose hardware">
+        <button aria-pressed="true"><svg><use href="#i-server"/></svg>GPU server</button>
+        <button aria-pressed="false"><svg><use href="#i-spark"/></svg>DGX Spark</button>
+        <button aria-pressed="false"><svg><use href="#i-jetson"/></svg>Jetson AGX</button>
+      </div>
+      <div class="pager">
+        <span id="slide-index">01 / 03</span>
+        <button id="prev" class="icon-btn" aria-label="Previous device"><svg><use href="#i-arrow"/></svg></button>
+        <button id="next" class="icon-btn" aria-label="Next device"><svg><use href="#i-arrow"/></svg></button>
+      </div>
+    </div>
+    <div id="player">
+      <div id="scene">
+        <div class="pair names" aria-live="polite">
+          <div class="baseline"><h2>L3C</h2><span class="duration"></span></div>
+          <div class="ours"><h2>IPR-I <span>(Ours)</span></h2><strong id="ratio"></strong><span class="duration"></span></div>
+        </div>
+        <div class="movie">
+          <video id="clip" poster="assets/media/server.webp" muted playsinline preload="metadata" disablepictureinpicture aria-label="Synchronized animation of L3C and IPR-I decoding"></video>
+          <div id="divider"></div>
+        </div>
+        <div class="pair measurements">
+          <div class="baseline"><meter min="0" max="1" value="0" aria-label="L3C progress"></meter><b></b><span></span></div>
+          <div class="ours"><meter min="0" max="1" value="0" aria-label="IPR-I progress"></meter><b></b><span></span></div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="icon-btn" id="play" aria-label="Play"><svg><use href="#i-play"/></svg></button>
+        <button class="icon-btn" id="replay" aria-label="Replay from beginning"><svg><use href="#i-reset"/></svg></button>
+        <input id="timeline" type="range" min="0" max="10000" value="0" aria-label="Seek comparison">
+        <span id="phase">Slow motion</span>
+        <span id="timer">0.000 s</span>
+        <select id="speed" aria-label="Playback speed">
+          <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+        </select>
+        <button class="icon-btn" id="expand" aria-label="Full screen"><svg><use href="#i-expand"/></svg></button>
+      </div>
+      <p id="play-error" class="error" hidden>Playback is unavailable. <a id="direct-clip" download>Download the comparison clip</a></p>
+    </div>
+    <div class="caption">
+      <span id="device-caption"></span>
+      <button type="button" id="swap-image" hidden></button>
+      <button id="info-toggle" aria-expanded="false" aria-controls="timing"><svg><use href="#i-info"/></svg>Timing details</button>
+    </div>
+    <p class="note" id="scene-note"></p>
+    <div id="timing" hidden>
+      <p id="method"></p>
+      <p>The animation reveals L3C rows and IPR-I bit-planes on a shared clock. The first part is slowed down until IPR-I finishes. At 1×, the rest plays in real time. The timer shows elapsed decoding time. Intermediate frames illustrate the two methods.</p>
+      <p>Throughput uses uncompressed RGB bytes. Bits per subpixel (bpsp) include the complete compressed file. <a id="clip-link" download>Download clip</a></p>
+    </div>
+  </section>
+
+  <section id="abstract">
+    <h2>Abstract</h2>
+    <p>Recent learning-based lossless image compression methods achieve strong compression, but they rely on large pre-trained models whose heavy inference cost hinders practical deployment. To this end, we introduce a compact representation of image probability which is embedded in a bitstream, shortly. The representation is compiled once into a lookup table, eliminating repeated neural inference during coding. For deployable on-device encoding, we marginalize image-specific features into a reusable table without per-image fitting, while a compact tree restores self-contained delivery. Our method achieves 95.5×/52.8× faster decoding/encoding than the fastest evaluated learned baseline, and 4×/5.7× faster decoding/encoding than classical codecs at comparable rates, although its compression ratio is lower than that of recent state-of-the-art learned codecs. Experiments demonstrated capabilities beyond prior learned codecs, including 16-bit image compression, practical encoding and decoding on devices ranging from servers to wearables, and a lossy extension through bit-plane truncation. Self-contained decoding demo files are included in the supplementary material.</p>
+  </section>
+
+  <section id="demo">
+    <div class="section-heading">
+      <h2>Live demo</h2>
+      <a href="submission/IPR-demo.zip" class="button" download><svg><use href="#i-download"/></svg>Demo &amp; decoder source</a>
+    </div>
+    <div class="lab">
+      <div class="lab-nav" role="group" aria-label="Demo mode">
+        <button id="decode" aria-pressed="true">Decode a file</button>
+        <button id="encode" aria-pressed="false">Compress with IPR-L</button>
+      </div>
+      <div class="workspace">
+        <div class="lab-options">
+          <div id="example-choice">
+            <label for="samples">Supplementary samples</label>
+            <select id="samples">
+              <option hidden disabled value="">Select a sample</option>
+              <option selected value="kodak_21.ipri">Kodak 21 · IPR-I</option>
+              <option value="kodak_21.iprt">Kodak 21 · IPR-L + MDL</option>
+              <option value="kodak_13.ipri">Kodak 13 · IPR-I</option>
+              <option value="div2k_0803.ipri">DIV2K 0803 · IPR-I</option>
+              <option value="testimages_ducks.ipri">TESTIMAGES Ducks · 16-bit IPR-I</option>
+            </select>
+          </div>
+          <p id="encoder-copy" hidden>Compress an image, then decode the file and compare every RGB value with the input.</p>
+          <button id="dropzone"><svg><use href="#i-upload"/></svg><b id="drop-text">Drop a file or browse</b><span id="formats">.ipri &nbsp; .iprt &nbsp; .iprl</span></button>
+          <input id="file" hidden type="file" accept=".ipri,.iprt,.iprl">
+          <button id="use-example" hidden>Try Kodak 21</button>
+          <p class="local"><svg><use href="#i-shield"/></svg>Files stay on this device.</p>
+          <p id="description" class="note"></p>
+        </div>
+        <div id="result">
+          <div id="preview">
+            <canvas id="picture" hidden aria-label="Decoded RGB image"></canvas>
+            <p id="message" role="status">Select a sample or choose a file.</p>
+          </div>
+          <div id="summary" hidden>
+            <div class="result-title"><strong id="filename"></strong><span id="verified"></span></div>
+            <p id="dimensions"></p>
+            <dl class="metrics">
+              <div><dt id="size-title">File size</dt><dd id="size"></dd></div>
+              <div><dt>Rate</dt><dd id="rate"></dd></div>
+              <div><dt>Raw / file</dt><dd id="factor"></dd></div>
+            </dl>
+            <div class="files">
+              <a class="button dark" id="get-file" download><svg><use href="#i-download"/></svg><span></span></a>
+              <button class="button" id="get-rgb">Save PNG</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="below-lab"><a href="submission/ipri_viewer.html" target="_blank" rel="noopener">Open standalone viewer <svg><use href="#i-ext"/></svg></a><a id="source" href="assets/IPR-L-source.zip" download><svg><use href="#i-code"/></svg>IPR-L source &amp; LUT</a></p>
+  </section>
+</main>
+<footer class="wrap"><span>* Corresponding authors</span><a href="#top">Back to top ↑</a></footer>
+<noscript>Please enable JavaScript to play the decoder comparison and use the local demos.</noscript>
+</body>
+</html>
