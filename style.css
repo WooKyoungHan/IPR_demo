@@ -30,7 +30,8 @@ nav{gap:32px;color:#435057;font-size:14px;font-weight:520}
 nav .button{padding:9px 16px;gap:8px;border-radius:24px}
 nav .button svg{width:16px}
 .intro{text-align:center;padding:37px 0 39px}
-.summary-line{max-width:790px;margin:22px auto 0;color:#33474a;font-size:17px;line-height:1.65;letter-spacing:-.014em;text-wrap:balance}
+.summary-line{max-width:860px;margin:22px auto 0;color:#33474a;font-size:17px;line-height:1.65;letter-spacing:-.014em;text-wrap:balance}
+.summary-line b{color:#c21f32;font-weight:760;white-space:nowrap}
 .summary-line strong{display:inline-block;color:#00694f;background:var(--mint);border-radius:5px;padding:2px 7px;margin-right:4px;font-size:.8em;letter-spacing:.01em;line-height:1.5;vertical-align:.08em}
 .device-bar,.section-heading{--heading-size:33px;display:grid;grid-template-columns:minmax(0,1fr);align-items:end}
 .device-bar>*,.section-heading>*{grid-area:1/1}
