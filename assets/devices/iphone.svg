@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 72">
+ <defs>
+   <linearGradient id="glass" x1=".4" y1="0" x2=".7" y2=".9"><stop stop-color="#ffa26a"/><stop offset=".4" stop-color="#eb6377"/><stop offset="1" stop-color="#3b408e"/></linearGradient>
+   <linearGradient id="steel"><stop stop-color="#5b6572"/><stop offset=".12" stop-color="#cad0d6"/><stop offset="1" stop-color="#798692"/></linearGradient>
+   <clipPath id="face"><rect x="36" y="7" width="28" height="58" rx="5.6"/></clipPath>
+ </defs>
+ <path d="M33 19v4m0 3v6m0 3v6m34-17v10" stroke="#323e4a" stroke-width="1.8"/>
+ <rect x="33" y="4" width="34" height="64" rx="8" stroke="url(#steel)" fill="#0d1722" stroke-width="2"/>
+ <g clip-path="url(#face)">
+  <path d="M36 7h28v58H36z" fill="url(#glass)"/>
+  <circle cx="64" cy="31" r="20" fill="#550e60" opacity=".65"/>
+  <path d="M35 49q20-22 29-28v9L35 60z" fill="#ffbdae"/>
+  <path d="M35 60q15-24 30-30v41H35z" fill="#4266ba"/>
+  <circle cx="64" cy="63" r="20" fill="#171e51"/>
+  <path d="M42 6h16v2q0 2-2 2H44q-2 0-2-2z" fill="#101420"/>
+  <path d="M45 63h10" stroke="#fff" stroke-linecap="round"/>
+ </g>
+</svg>

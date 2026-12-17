@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 72">
+ <defs>
+  <linearGradient id="bg" x2=".7" y2="1"><stop stop-color="#234270"/><stop offset=".5" stop-color="#62a4c7"/><stop offset="1" stop-color="#186d84"/></linearGradient>
+  <linearGradient id="edge"><stop stop-color="#727982"/><stop offset=".08" stop-color="#d4d9dd"/><stop offset=".5" stop-color="#aab4bc"/><stop offset=".9" stop-color="#e1e7eb"/><stop offset="1" stop-color="#71787e"/></linearGradient>
+  <clipPath id="clip"><rect x="13.5" y="11" width="73" height="46" rx="2"/></clipPath>
+ </defs>
+ <rect x="11" y="8.5" width="78" height="52" rx="4.3" fill="#111821" stroke="#818d98"/>
+ <g clip-path="url(#clip)">
+  <path d="M13 11h74v46H13z" fill="url(#bg)"/>
+  <path d="M12 47 41 29l8 7 9-4 7-6 24 17v15H12z" fill="#cde6ea"/>
+  <path d="m10 46 24-11 5 3 8-3 8 3 10-9 25 16v14H10z" fill="#32669a"/>
+  <path d="M10 57q26-24 47-18l30-9v30H10z" fill="#114a6b"/>
+  <path d="M11 59Q41 42 73 45L89 39v22z" fill="#11a697"/>
+  <path d="M12 56 41 44l19 10 27-5v12H12z" fill="#103451"/>
+  <rect x="44" y="8" width="12" height="6" rx="1.5" fill="#14191f"/>
+ </g>
+ <path d="M2 59h96v1.5q0 4-9 4H11q-9 0-9-4z" fill="url(#edge)" stroke="#929fa8" stroke-width=".6"/>
+ <path d="M40 59h20q-.5 2.5-4 2.5H44q-3.5 0-4-2.5" fill="#78838d"/>
+</svg>

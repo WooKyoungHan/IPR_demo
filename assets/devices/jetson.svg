@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 72">
+ <defs>
+  <linearGradient id="body"><stop stop-color="#495260"/><stop offset=".66" stop-color="#272e37"/><stop offset="1" stop-color="#111820"/></linearGradient>
+  <g id="fin"><path fill="#0c131a" d="M16 24 36 10h2v23L18 47h-2z"/><path d="m17 24 20-14" stroke="#66717c" stroke-width="1.4"/><path d="M16 24h2v23h-2z" fill="#394755"/></g>
+  <g id="chunk"><use href="#fin"/><use href="#fin" x="4"/><use href="#fin" x="8"/><use href="#fin" x="12"/></g>
+ </defs>
+ <path d="M9 43h61l21-15v20L70 64H9z" fill="#121a22"/>
+ <path d="m10 49 18-14h60L71 51H10z" fill="#6dae63"/>
+ <use href="#chunk"/><use href="#chunk" x="16"/><use href="#chunk" x="32"/><use href="#fin" x="48"/><use href="#fin" x="52"/>
+ <path d="M10 46h61v15H10z" fill="url(#body)"/>
+ <rect x="13" y="49" width="12" height="9" rx="1" fill="#afb9c1"/><path d="M15 51h8v5h-8z" fill="#15222f"/>
+ <path d="M28 48h10v11H28zm13 0h10v11H41z" fill="#a1a9ad"/>
+ <path d="M29 51h8m-8 5h8m5-5h8m-8 5h8" stroke="#294a70" stroke-width="3"/>
+ <rect x="54" y="51" width="10" height="5" rx="2" fill="#b4c2cc"/><path d="M56 53.5h6" stroke="black" stroke-width="2"/>
+ <circle cx="68" cy="53" r="1.4" fill="#94ff68"/>
+ <path d="M73 49 89 37v10L73 59z" fill="#303945"/><path d="m76 50 10-7" stroke="#080f16" stroke-width="3"/>
+</svg>

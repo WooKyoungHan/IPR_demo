@@ -12,7 +12,7 @@ Serve this directory from any static HTTP server. There is no framework, backend
 python3 -m http.server 8193 --bind 127.0.0.1
 ```
 
-Open [the local site](http://127.0.0.1:8193/). Serve JavaScript and MJS files with a JavaScript MIME type. The interactive demo uses module workers, WebAssembly, Canvas and local object URLs. For offline use, generate a standalone HTML file with the command below. It embeds the complete videos, paper, fonts, downloadable archives, samples and codecs.
+Open [the local site](http://127.0.0.1:8193/). Serve JavaScript and MJS files with a JavaScript MIME type. The interactive demo uses module workers, WebAssembly, Canvas and local object URLs. For offline use, generate a standalone HTML file with the command below. It embeds the complete videos, fonts, downloadable archives, samples and codecs. The paper link opens OpenReview online.
 
 ```sh
 node tools/offline.mjs ../ipr-demo-preview/IPR.html
@@ -22,15 +22,19 @@ node tools/offline.mjs ../ipr-demo-preview/IPR.html
 
 The carousel supports device tabs, previous/next buttons, horizontal swipes, keyboard arrows, scrubbing, replay, playback-rate selection and full screen. Motion pauses off screen. Reduced-motion mode waits for Play.
 
-| Device | Benchmark crop | Scene | L3C mean | IPR-I mean |
+| Device | Benchmark | Scene | Reference time | IPR time |
 | --- | --- | --- | ---: | ---: |
-| RTX PRO 6000 Blackwell Max-Q | DIV2K 0803, 1920 × 1536 | 0803 | 3194.85 ms | 30.33 ms |
-| DGX Spark GB10 | DIV2K 0801, 1920 × 1280 | 0801 | 4693.93 ms | 42.98 ms |
-| Jetson AGX Orin | DIV2K 0801, 1920 × 1280 | 0806 or 0801 | 9095.37 ms | 252.15 ms |
+| RTX PRO 6000 Blackwell Max-Q | DIV2K 0803, 1920 × 1536 | 0803 | L3C 3194.85 ms | IPR-I 30.33 ms |
+| DGX Spark GB10 | DIV2K 0801, 1920 × 1280 | 0801 | L3C 4693.93 ms | IPR-I 42.98 ms |
+| Jetson AGX Orin | DIV2K 0801, 1920 × 1280 | 0806 or 0801 | L3C 9095.37 ms | IPR-I 252.15 ms |
+| MacBook Air M3 | DIV2K 0801, 1920 × 1280 | 0808 or 0801 | FSAR ≈489.24 ms | IPR-I 301.35 ms |
+| iPhone 13 Pro | DIV2K 0801, 1920 × 1280 | 0814 or 0801 | OmniZip-S ≈70017.09 ms | IPR-I 860.18 ms |
+| Raspberry Pi 5 | DIV2K 0801, 1920 × 1280 | 0805 or 0801 | FSAR ≈2413.36 ms | IPR-I 1726.80 ms |
+| Apple Watch SE 2 | Kodak24 mean, 256 × 256 | Kodak 03 | PNG 9.77 ms | IPR-L 47.00 ms |
 
-The GPU server slide uses the dedicated DIV2K 0803 comparison. Spark and Jetson use the 0801 rechecks. Both hardware measurements and file sizes are paired on a common crop. The Jetson scene 0806 illustrates the same clock and can be switched to 0801. The video is a conceptual visualization. It reveals joint RGB rows for L3C and displays successively reconstructed coefficient prefixes for IPR-I. Its MP4 frames are for display only. The decoder demo below the abstract operates directly on real bitstreams.
+The three L3C comparisons use measured times and file sizes on matched crops. Mac, iPhone and Pi use 90 measured IPR-I CPU decodes per device. The ≈ symbol marks estimates for their reference codecs. FSAR throughput comes from dummy-weight runs adjusted to the published compressed size. OmniZip-S throughput combines model and coder times on Kodak 01. The player projects each throughput to 7.3728 MB of RGB data. On the watch, PNG decodes faster and IPR-L files are 23.3% smaller on average with the shared table installed.
 
-The timing clock in `measurements.mjs` maps 1.1 seconds of initial playback to the measured IPR-I duration, then advances in real time at 1×. Input MB/s uses decimal units and uncompressed RGB8 length. The rate denominator is the number of RGB samples. The portable demo files and the accelerated timing streams use different profiles.
+The videos illustrate decoding with RGB rows and successive coefficient prefixes. Select **Show measured image** to switch an illustrative DIV2K scene to the benchmark crop. Both sides follow the same clock in `measurements.mjs`. The L3C and iPhone comparisons slow the first 1.1 seconds of playback, then advance at real time for L3C or 10× for iPhone. Mac, Pi and Watch use constant slow motion. Input MB/s uses decimal units and uncompressed RGB8 length. The rate denominator is the number of RGB samples. The decoder demo below the abstract uses real bitstreams in the portable profile.
 
 Existing measurement records in the research archive, relative to `experiments/results/`:
 
@@ -38,10 +42,12 @@ Existing measurement records in the research archive, relative to `experiments/r
 - `0920/{spark_ipri_minimum,jetson_ipri_minimum}/summary_div2k.json` and `0920/dec_recheck/inputs/div2k_crop.iprc`
 - `0920/learned_file_e2e/{spark/l3c_run,jetson/l3c_stable}/final_decode.json`
 
-For video regeneration, install Node 22+, a C compiler, FFmpeg with libx264 and WebP, and supply the DIV2K validation HR directory. The renderer takes top-left crops and checks the full inverse transform against the original pixels. Rerender after changing the timing data.
+The device results also use `benchmarks/device_remeasurements_0923/ipri_throughput.csv` and the device records in `paper/devices/` from the codec repository.
+
+For video regeneration, install Node 22+, a C compiler, FFmpeg with libx264 and WebP, and supply the DIV2K validation HR and Kodak directories. The renderer takes top-left crops for DIV2K and resizes the central square of Kodak 03. It checks the full inverse transform against the input pixels. Rerender after changing the timing data.
 
 ```sh
-node tools/render.mjs /path/to/DIV2K_valid_HR
+node tools/render.mjs /path/to/DIV2K_valid_HR /path/to/kodak
 ```
 
 ## Local demos

@@ -23,6 +23,10 @@ for(const type of ['inter','manrope']){
 html=local(html,'<link rel="stylesheet" href="style.css">','<style>'+style+'</style>');
 html=local(html,'assets/mark.svg',inline('assets/mark.svg','image/svg+xml'));
 html=local(html,' poster="assets/media/server.webp"','');
+for (const file of readdirSync(root+'assets/devices')) {
+  const path='assets/devices/'+file;
+  html=local(html,path,inline(path,'image/svg+xml'));
+}
 const downloads=['assets/IPR-L-source.zip','submission/ipri_viewer.html','submission/IPR-demo.zip'];
 for(const file of downloads){
   html=local(html,'href="'+file+'"','data-file="'+file+'"');

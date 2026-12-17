@@ -7,7 +7,7 @@ enum { S = 128, N = S*S };
 int main(int argc, char **argv) {
     assert(argc == 4);
     int w = atoi(argv[1]), h = atoi(argv[2]);
-    assert(w == 1920 && (h == 1280 || h == 1536));
+    assert((w == 1920 && (h == 1280 || h == 1536)) || (w == 256 && h == 256));
     int n = w*h*3, lo = 0, hi = 0;
     uint8_t *raw = malloc(n), *img = malloc(n), tile[3*N];
     int64_t *z = malloc(n * sizeof(int64_t)), tmp[3*N];

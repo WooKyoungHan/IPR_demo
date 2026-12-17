@@ -9,18 +9,97 @@ let wantsPlay = !reduced.matches, seeking = false, animate;
 let download, videoURL;
 const format = (n, places) => n.toLocaleString('en-US',{minimumFractionDigits: places,maximumFractionDigits: places});
 
+const movie = video.parentElement;
+const screens = movie.querySelector('.shells');
+const displays = Array.from(screens.querySelectorAll('canvas'),c=>c.getContext('2d',{alpha:false}));
+let drawn = -1;
+
+function showFrame(source) {
+  if(screens.hidden) return;
+  const width = (source.videoWidth || source.naturalWidth)/2;
+  const height = source.videoHeight || source.naturalHeight;
+  if(!width || !height) return;
+  displays.forEach((ctx,i)=>{
+    if(ctx.canvas.width!==width || ctx.canvas.height!==height) {
+      ctx.canvas.width=width;
+      ctx.canvas.height=height;
+    }
+    ctx.drawImage(source,i*width,0,width,height,0,0,width,height);
+  });
+}
 function update(t = video.currentTime) {
   const elapsed = clock(active,t);
-  $('timer').textContent = (elapsed/1000).toFixed(3) + ' s';
-  $('timer').title = t < intro ? 'Elapsed decode time (slow motion)' : 'Elapsed decode time';
-  $('phase').textContent = t < intro ? 'Slow motion' : (t >= seconds(active) ? 'Complete' : 'Decoding');
+  const speed = Number($('speed').value);
+  const scale = active.stretch ? 1/active.stretch :
+    (t<intro ? active.ours.ms/1000/intro : active.tailSpeed || 1);
+  $('timer').textContent = active.id==='watch' ? elapsed.toFixed(1)+' ms' : (elapsed/1000).toFixed(3)+' s';
+  $('timer').title = 'Elapsed decode time';
+  $('phase').textContent = t>=seconds(active)?'Complete' :
+    scale*speed<.999 ? 'Slow motion' : scale*speed>1.001 ? Number((scale*speed).toFixed(2))+'× time' : 'Real time';
   const progress = Math.min(t / seconds(active),1);
   if (!seeking) seek.value = Math.round(progress * 10000);
   seek.setAttribute('aria-valuetext',format(elapsed,1) + ' ms');
   player.style.setProperty('--progress',seek.value/100+'%');
-  for (const [i,m] of document.querySelectorAll('meter').entries()) {
-    m.value = Math.min(elapsed/(i ? active.ipri.ms : active.l3c.ms),1);
+  document.querySelector('.baseline meter').value = Math.min(elapsed/active.baseline.ms,1);
+  document.querySelector('.ours meter').value = Math.min(elapsed/active.ours.ms,1);
+  if (!screens.hidden && video.readyState>=2 && !video.seeking && drawn!==Math.floor(t*30)) {
+    showFrame(video);
+    drawn=Math.floor(t*30);
   }
+}
+
+function present(d, illustrated, scene) {
+  const ref=d.baseline, ours=d.ours, model=ours.name||'IPR-I';
+  const watch=d.id==='watch';
+  const samples=d.width*d.height*3;
+  const ratio = watch ? ((1-ours.bpsp/ref.bpsp)*100).toFixed(1)+'% smaller' :
+    (ref.estimated?'≈ ':'')+(ref.ms/ours.ms).toFixed(1)+'× faster';
+  const rateText = m => format(m.ms,m.ms>=1000?1:2)+' ms';
+  const label = watch ? 'Kodak '+scene : 'DIV2K '+scene;
+  document.querySelector('.baseline h2').textContent=ref.name;
+  $('ipr-name').textContent=model;
+  $('ratio').textContent=ratio;
+  for(const [m,cls,name] of [[ours,'.ours',model],[ref,'.baseline',ref.name]]) {
+    const duration=document.querySelector('.names '+cls+' .duration');
+    duration.textContent=rateText(m);
+    if(m.estimated) {
+      const estimate=document.createElement('em');
+      estimate.textContent='Est. ';
+      duration.prepend(estimate);
+    }
+    const rate=m.mbps ?? samples/1000/m.ms;
+    const amounts=document.querySelector('.measurements '+cls);
+    amounts.querySelector('meter').setAttribute('aria-label',name+' progress');
+    amounts.querySelector('b').textContent=format(rate,rate<1?4:2)+' MB/s';
+    const size=amounts.querySelector('span');
+    size.textContent=m.estimated?'Table 1 estimate':(m.bpsp ?? m.bytes*8/samples).toFixed(3)+' bpsp';
+    size.title=m.bytes?format(m.bytes,0)+' bytes':'';
+  }
+  $('device-caption').textContent=d.chip+' · '+label+' · '+d.width+' × '+d.height;
+  $('swap-image').hidden = !d.input || d.scene===d.input;
+  $('swap-image').textContent = illustrated ? 'Show measured image' : 'Show scene '+d.scene;
+  let note=illustrated ? label+' illustrates playback. ' : '';
+  let method, timing;
+  if(watch){
+    note='Kodak24 averages. PNG decodes faster. IPR-L uses '+ratio.split(' ')[0]+' fewer file bytes with the shared table installed.';
+    method='Each Kodak image is center-cropped and resized to 256 × 256. The watch uses libpng level 9 on one thread and IPR-L on two. Times reflect mean warmed decoding across 24 images. The file-size reduction uses the unrounded rates of 3.8780 and 2.9730 bpsp.';
+  } else if(ref.estimated){
+    const fsar=ref.name==='FSAR';
+    note+='IPR-I was measured on DIV2K 0801. '+(fsar ? 'FSAR uses the adjusted throughput in Table 1.' : 'OmniZip-S time is projected from Kodak 01 throughput.');
+    method='IPR-I is the mean of 90 CPU file-to-RGB decodes of the B4 stream. '+
+      (fsar ? 'FSAR uses a dummy-weight run adjusted to the published compressed size, assuming latency scales with file length. This favors FSAR.' :
+      'The OmniZip-S estimate combines model and coder times on Kodak 01 and scales them to the DIV2K crop by raw byte count.')+
+      ' The estimated time divides the 7.3728 MB input by the reference throughput. No reference file size is inferred.';
+  } else {
+    if(illustrated) note+='Measurements use DIV2K '+d.input+' at the same resolution.';
+    method='Mean time to decode DIV2K '+d.input+' from a compressed file to RGB after warm-up. L3C used '+ref.runs+' runs and IPR-I used '+ours.runs+'. Model loading and start-up are excluded. IPR-I includes per-image probability table construction.';
+  }
+  timing=d.stretch?'Both sides play '+d.stretch+'× slower than real time at the default speed.' :
+    'Playback slows until IPR-I finishes, then switches to '+(d.tailSpeed?d.tailSpeed+'× speed':'real time')+' at the default setting.';
+  $('scene-note').textContent=note;
+  $('method').textContent=method;
+  $('playback-note').textContent='The row reveal and bit-plane previews illustrate progress on a shared clock. '+timing+' The timer shows elapsed decoding time.';
+  video.setAttribute('aria-label',label+'. On '+d.label+', '+ref.name+' '+(ref.estimated?'estimated at ':'takes ')+rateText(ref)+' and '+model+' takes '+rateText(ours)+'. '+note);
 }
 function render() {
   update();
@@ -41,26 +120,13 @@ async function choose(i, showInput=false, initial=false) {
   index = (i+devices.length)%devices.length;
   actual = showInput;
   active = devices[index];
-  const d = active, mp = d.width*d.height*3;
-  const illustrated = !actual && d.input!==d.scene;
-  const scene = illustrated ? d.scene : d.input;
-  const asset = 'assets/media/'+d.id+(d.input!==d.scene && actual ? '-input':'');
+  const d = active;
+  const illustrated = Boolean(d.input && !actual && d.input!==d.scene);
+  const scene = illustrated || !d.input ? d.scene : d.input;
+  const asset = 'assets/media/'+d.id+(d.input && d.input!==d.scene && actual ? '-input':'');
   tabs.forEach((el,j)=>el.setAttribute('aria-pressed',j===index));
-  $('slide-index').textContent = '0'+(index+1)+' / 0'+devices.length;
-  $('ratio').textContent = (d.l3c.ms/d.ipri.ms).toFixed(1)+'× faster';
-  for(const [key,cls] of [['ipri','.ours'],['l3c','.baseline']]) {
-    const m = d[key], rate = mp/1000/m.ms;
-    document.querySelector('.names '+cls+' .duration').textContent = format(m.ms,m.ms>=1000?1:2)+' ms';
-    document.querySelector('.measurements '+cls+' b').textContent = format(rate,2)+' MB/s';
-    const size = document.querySelector('.measurements '+cls+' span');
-    size.textContent = (m.bytes*8/mp).toFixed(3)+' bpsp';
-    size.title = format(m.bytes,0)+' bytes';
-  }
-  $('device-caption').textContent = d.chip+' · DIV2K '+scene+' · '+d.width+' × '+d.height;
-  $('swap-image').hidden = d.scene===d.input;
-  $('swap-image').textContent = illustrated ? 'Show measured image' : 'Show scene 0806';
-  $('scene-note').textContent = illustrated ? 'DIV2K 0806 illustrates playback. All measurements on this slide use DIV2K 0801 at the same resolution.' : '';
-  $('method').textContent = 'Mean time to decode DIV2K '+d.input+' from a compressed file to RGB after warm-up. L3C used '+d.l3c.runs+' runs and IPR-I used '+d.ipri.runs+'. Model loading and start-up are excluded. IPR-I includes per-image probability table construction.';
+  $('slide-index').textContent = String(index+1).padStart(2,'0')+' / '+String(devices.length).padStart(2,'0');
+  present(d,illustrated,scene);
   $('play-error').hidden = true;
   download?.abort();
   const request = download = new AbortController();
@@ -71,10 +137,20 @@ async function choose(i, showInput=false, initial=false) {
   videoURL = null;
   video.loop = true;
   video.muted = true;
-  video.parentElement.style.aspectRatio = (d.width*2)+' / '+d.height;
-  video.poster = asset+'.webp';
+  const framed=['watch','mac','iphone'].includes(d.id);
+  movie.classList.toggle('framed',framed);
+  movie.dataset.model=d.id;
+  movie.style.aspectRatio=framed?'':(d.width*2)+' / '+d.height;
+  screens.hidden=!framed;
+  drawn=-1;
+  video.poster=asset+'.webp';
+  if(framed) {
+    const poster=new Image();
+    for(const ctx of displays) ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+    poster.onload=()=>{if(request===download && video.readyState<2)showFrame(poster);};
+    poster.src=video.poster;
+  }
   $('direct-clip').href = $('clip-link').href = asset+'.mp4';
-  video.setAttribute('aria-label', 'DIV2K '+scene+'. On '+d.label+', L3C finishes in '+d.l3c.ms.toFixed(1)+' ms and IPR-I in '+d.ipri.ms.toFixed(2)+' ms. Measurements use DIV2K '+d.input+'.');
   if(!initial) wantsPlay = !reduced.matches;
   update(0);
   // A local object URL also permits arbitrary seeking on static servers
@@ -100,12 +176,12 @@ function toggle() {
 }
 video.onplaying = () => {icon(true);cancelAnimationFrame(animate);render();};
 video.onpause = () => {icon(false);cancelAnimationFrame(animate);};
-video.onseeked = () => update();
+video.onloadeddata = video.onseeked = () => {drawn=-1;update();};
 video.onerror = () => {if(videoURL){$('play-error').hidden=false;icon(false);}};
 video.onloadedmetadata = () => {
   seek.disabled=false;
   video.playbackRate=Number($('speed').value);
-  if(!wantsPlay && !video.currentTime) video.currentTime=intro+active.l3c.ms*.00052;
+  if(!wantsPlay && !video.currentTime) video.currentTime=active.stretch?seconds(active)*.82:(intro+seconds(active))*.5;
 };
 $('speed').onchange = e=>{video.playbackRate=Number(e.target.value);};
 $('play').onclick = toggle;

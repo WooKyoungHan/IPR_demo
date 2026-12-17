@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 72">
+ <defs>
+   <linearGradient id="silver" x2=".7" y2=".9"><stop stop-color="white"/><stop offset=".6" stop-color="#c5ccd0"/><stop offset="1" stop-color="#818e98"/></linearGradient>
+   <pattern id="gpio" width="3" height="4" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="2" r=".9" fill="#efb947"/></pattern>
+   <g id="port"><rect x="72" y="0" width="18" height="12" rx="1" fill="url(#silver)" stroke="#747f83" stroke-width=".8"/><path d="M88 1v10" stroke="#3c5061" stroke-width="2"/></g>
+   <g id="screw"><circle r="2.5" fill="#dcbe6a"/><circle r="1.5" fill="#e1e8e6"/></g>
+ </defs>
+ <g transform="rotate(-10 50 36)">
+  <rect x="10" y="14" width="78" height="49" rx="4" fill="#034936"/>
+  <rect x="10" y="11" width="78" height="49" rx="4" fill="#188558"/>
+  <path d="M20 24h16l6 6h17l5-5h9M23 32l13 14h15l6-6h13M20 35l14 14h19l7-7h11" fill="none" stroke="#65b57d"/>
+  <rect x="18" y="12.5" width="46" height="8" rx=".9" fill="#26312b"/>
+  <path d="M19 13h44v7H19z" fill="url(#gpio)"/>
+  <path d="M13 23h5v20h-5zm42 4h11v9H55zm-28-2h8v8h-8zm23 18h14v5H50z" fill="#25313a"/>
+  <rect x="30" y="32" width="17" height="15" rx="1" fill="url(#silver)" stroke="#606564"/>
+  <rect x="38" y="23" width="14" height="7" rx="1" fill="#1f2632"/>
+  <path d="M22 23v14m0 3v6m28-12v6m17-2v11" stroke="#edd3a0" stroke-width="2" stroke-dasharray="2 1"/>
+  <path d="M19 52h12v10H19zm16 2h9v8h-9zm13 0h9v8h-9z" fill="url(#silver)" stroke="#798586"/>
+  <use href="#port" y="14"/><use href="#port" y="29"/><use href="#port" y="44"/>
+  <use href="#screw" x="14" y="15"/><use href="#screw" x="14" y="56"/><use href="#screw" x="68" y="15"/><use href="#screw" x="68" y="56"/>
+ </g>
+</svg>

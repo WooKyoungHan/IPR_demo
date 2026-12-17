@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Compare IPR-I and L3C decoding across three devices, decode the supplementary files, and try lossless IPR-L compression in your browser.">
+  <meta name="description" content="Compare lossless decoding on seven devices from a GPU server to an Apple Watch, decode the supplementary files, and try lossless IPR-L compression in your browser.">
   <meta name="theme-color" content="#ffffff">
   <title>IPR — Self-Contained Probability Representation for Deployable Lossless Image Compression</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
@@ -21,9 +21,6 @@
   <symbol id="i-pause" viewBox="0 0 24 24"><path class="solid" d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
   <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2.4 7.5"/></symbol>
   <symbol id="i-expand" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></symbol>
-  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="3.5" width="18" height="7" rx="2"/><rect x="3" y="13.5" width="18" height="7" rx="2"/><path d="M6.5 7h.4m-.4 10h.4m8-10h2.5M15 17h2.5"/></symbol>
-  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M3 12 6 5a2 2 0 0 1 2-1h8a2 2 0 0 1 2 1l3 7M6.5 16h.4m8.5 0h2"/><rect x="2" y="11" width="20" height="9" rx="2.5"/></symbol>
-  <symbol id="i-jetson" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3M7 8l5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zm-4 9 3 3 5-5"/></symbol>
@@ -53,28 +50,37 @@
     <p class="institutions"><span><sup>1</sup>Korea University</span><span><sup>2</sup>Soongsil University</span><span><sup>3</sup>Kwangwoon University</span></p>
   </header>
 
-  <section id="comparison" aria-label="L3C and IPR-I decoding comparison" tabindex="-1">
+  <section id="comparison" aria-labelledby="comparison-title" tabindex="-1">
     <div class="device-bar">
-      <div id="devices" role="group" aria-label="Choose hardware">
-        <button aria-pressed="true"><svg><use href="#i-server"/></svg>GPU server</button>
-        <button aria-pressed="false"><svg><use href="#i-spark"/></svg>DGX Spark</button>
-        <button aria-pressed="false"><svg><use href="#i-jetson"/></svg>Jetson AGX</button>
-      </div>
+      <h2 id="comparison-title">From servers to wearables</h2>
       <div class="pager">
-        <span id="slide-index">01 / 03</span>
+        <span id="slide-index">01 / 07</span>
         <button id="prev" class="icon-btn" aria-label="Previous device"><svg><use href="#i-arrow"/></svg></button>
         <button id="next" class="icon-btn" aria-label="Next device"><svg><use href="#i-arrow"/></svg></button>
       </div>
+    </div>
+    <div id="devices" role="group" aria-label="Choose a device to compare decoding">
+      <button aria-pressed="true"><img src="assets/devices/server.svg" alt="">GPU server<small>RTX PRO 6000</small></button>
+      <button aria-pressed="false"><img src="assets/devices/spark.svg" alt="">DGX Spark<small>NVIDIA GB10</small></button>
+      <button aria-pressed="false"><img src="assets/devices/jetson.svg" alt="">Jetson AGX<small>Orin 64 GB</small></button>
+      <button aria-pressed="false"><img src="assets/devices/mac.svg" alt="">MacBook Air<small>M3 · macOS</small></button>
+      <button aria-pressed="false"><img src="assets/devices/iphone.svg" alt="">iPhone 13 Pro<small>A15 · iOS</small></button>
+      <button aria-pressed="false"><img src="assets/devices/pi.svg" alt="">Raspberry Pi 5<small>Cortex-A76</small></button>
+      <button aria-pressed="false"><img src="assets/devices/watch.svg" alt="">Apple Watch<small>SE 2 · watchOS</small></button>
     </div>
     <div id="player">
       <div id="scene">
         <div class="pair names" aria-live="polite">
           <div class="baseline"><h2>L3C</h2><span class="duration"></span></div>
-          <div class="ours"><h2>IPR-I <span>(Ours)</span></h2><strong id="ratio"></strong><span class="duration"></span></div>
+          <div class="ours"><h2><b id="ipr-name">IPR-I</b> <span>(Ours)</span></h2><strong id="ratio"></strong><span class="duration"></span></div>
         </div>
         <div class="movie">
-          <video id="clip" poster="assets/media/server.webp" muted playsinline preload="metadata" disablepictureinpicture aria-label="Synchronized animation of L3C and IPR-I decoding"></video>
+          <video id="clip" poster="assets/media/server.webp" muted playsinline preload="metadata" disablepictureinpicture aria-label="Synchronized animation of the two decoders"></video>
           <div id="divider"></div>
+          <div class="pair shells" aria-hidden="true" hidden>
+            <div class="stage"><div class="body"><div class="screen"><canvas></canvas></div><i></i></div></div>
+            <div class="stage"><div class="body"><div class="screen"><canvas></canvas></div><i></i></div></div>
+          </div>
         </div>
         <div class="pair measurements">
           <div class="baseline"><meter min="0" max="1" value="0" aria-label="L3C progress"></meter><b></b><span></span></div>
@@ -102,8 +108,8 @@
     <p class="note" id="scene-note"></p>
     <div id="timing" hidden>
       <p id="method"></p>
-      <p>The animation reveals L3C rows and IPR-I bit-planes on a shared clock. The first part is slowed down until IPR-I finishes. At 1×, the rest plays in real time. The timer shows elapsed decoding time. Intermediate frames illustrate the two methods.</p>
-      <p>Throughput uses uncompressed RGB bytes. Bits per subpixel (bpsp) include the complete compressed file. <a id="clip-link" download>Download clip</a></p>
+      <p id="playback-note"></p>
+      <p>Throughput uses uncompressed RGB bytes. Bits per subpixel (bpsp) count compressed file bytes, excluding any installed model. <a id="clip-link" download>Download clip</a></p>
     </div>
   </section>
 
