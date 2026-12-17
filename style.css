@@ -18,8 +18,8 @@ a:hover,button:hover{color:var(--accent)}
 ::selection{background:#c9f0dc}
 .wrap{width:min(1060px,91%);margin-inline:auto}
 .mast{border-bottom:1px solid #e9edec}
-.mast .wrap,nav,.brand,.button,.device-bar,.pager,#devices,#devices button,.controls,.caption,.section-heading,.lab-nav,.local,.below-lab,.below-lab a,.result-title,.files,footer,#clip-link,.icon-btn{display:flex;align-items:center}
-.mast .wrap,.device-bar,.section-heading,.below-lab,.result-title,footer{justify-content:space-between}
+.mast .wrap,nav,.brand,.button,.pager,#devices,#devices button,.controls,.caption,.lab-nav,.local,.below-lab,.below-lab a,.result-title,.files,footer,#clip-link,.icon-btn{display:flex;align-items:center}
+.mast .wrap,.below-lab,.result-title,footer{justify-content:space-between}
 .mast .wrap{height:70px}
 .brand{font:800 25px var(--display);gap:10px;letter-spacing:-1px}
 nav{gap:32px;color:#435057;font-size:14px;font-weight:520}
@@ -32,8 +32,11 @@ nav .button svg{width:16px}
 .intro{text-align:center;padding:37px 0 39px}
 .summary-line{max-width:790px;margin:22px auto 0;color:#33474a;font-size:17px;line-height:1.65;letter-spacing:-.014em;text-wrap:balance}
 .summary-line strong{display:inline-block;color:#00694f;background:var(--mint);border-radius:5px;padding:2px 7px;margin-right:4px;font-size:.8em;letter-spacing:.01em;line-height:1.5;vertical-align:.08em}
-.section-label{display:block;width:fit-content;max-width:100%;margin-bottom:.24em;padding:.12em .36em .16em;border-radius:.26em;color:#00674f;background:linear-gradient(110deg,#ccf3e2,#e4f7ee);font:760 1.08em/1.2 var(--display);letter-spacing:-.035em}
-.device-bar,.section-heading{align-items:flex-end}
+.device-bar,.section-heading{--heading-size:33px;display:grid;grid-template-columns:minmax(0,1fr);align-items:end}
+.device-bar>*,.section-heading>*{grid-area:1/1}
+.section-heading h2{font-size:var(--heading-size)}
+.device-bar .pager,.section-heading .button{justify-self:end}
+.section-label{display:block;margin-bottom:14px;padding:.2em .48em .23em;border-radius:.26em;color:#00674f;background:linear-gradient(105deg,#b7eed8,#ddf6ec);font:760 calc(1.08 * var(--heading-size))/1.2 var(--display);letter-spacing:-.035em}
 @media(min-width:890px){.summary-line span{display:block}}
 h1,h2{font-family:var(--display);text-wrap:balance}
 h1{font-size:clamp(31px,3.58vw,47px);line-height:1.15;letter-spacing:-.048em;font-weight:760}
@@ -44,7 +47,7 @@ sup{color:var(--accent);font-size:.68em;line-height:0;font-weight:550;letter-spa
 .institutions{margin-top:9px;font-size:14px;color:var(--sub);gap:4px 19px}
 h2{font-size:33px;letter-spacing:-.045em;line-height:1.2;font-weight:750}
 #comparison{outline:0}
-.device-bar{margin-bottom:12px;gap:10px}
+.device-bar{margin-bottom:12px}
 .pager{gap:8px}
 .pager span{font-size:12px;font-weight:550;letter-spacing:.04em;color:#69777c;font-variant-numeric:tabular-nums;margin-right:6px}
 .icon-btn{width:34px;height:34px;justify-content:center;border-radius:50%}
@@ -153,10 +156,8 @@ footer{padding:22px 0 32px;border-top:1px solid var(--line);font-size:13px;color
   nav a[href="#comparison"],nav a[href="#figures"]{display:none}
   .intro{padding:30px 0 29px}
   .summary-line{margin-top:17px;font-size:15px;line-height:1.58}
-  .section-heading{display:grid;grid-template-columns:minmax(0,1fr)}
-  .section-heading h2,.section-heading .button{grid-area:1/1}
-  .section-heading .button{justify-self:end}
-  .section-heading .section-label{margin-bottom:14px}
+  .device-bar,.section-heading{--heading-size:27px}
+  .section-label{padding-inline:.34em}
   h1{font-size:clamp(26px,5.6vw,35px);letter-spacing:-.042em}
   h1 br{display:none}
   .authors{font-size:14px;gap:4px 13px}
@@ -207,8 +208,8 @@ footer{padding:22px 0 32px;border-top:1px solid var(--line);font-size:13px;color
   .below-lab{gap:14px}
 }
 @media(max-width:405px){
-  .section-heading h2{font-size:clamp(23px,7.15vw,27px)}
-  .section-heading .section-label{font-size:1.05em}
+  .device-bar,.section-heading{--heading-size:clamp(23px,7.15vw,27px)}
+  .section-label{font-size:calc(1.05 * var(--heading-size))}
   #ratio{font-size:10px;padding:3px 4px}
   .names h2{font-size:14px}
   .ours h2 span{display:none}
@@ -241,7 +242,7 @@ footer{padding:22px 0 32px;border-top:1px solid var(--line);font-size:13px;color
 }
 
 /* Device selection */
-#comparison-title{font-size:23px;letter-spacing:-.035em}
+#comparison-title{font-size:23px;line-height:34px;letter-spacing:-.035em}
 #devices{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:0 0 23px;border-bottom:1px solid var(--line)}
 #devices button{position:relative;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;padding:10px 0 14px;border-radius:12px 12px 0 0;font-size:clamp(12px,1.35vw,14px);font-weight:620;letter-spacing:-.025em;white-space:nowrap}
 #devices small{color:var(--sub);font-size:clamp(10px,1.1vw,12px);font-weight:450;letter-spacing:-.01em}
