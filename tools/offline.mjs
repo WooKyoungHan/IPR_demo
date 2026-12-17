@@ -27,11 +27,11 @@ for (const file of readdirSync(root+'assets/devices')) {
   const path='assets/devices/'+file;
   html=local(html,path,inline(path,'image/svg+xml'));
 }
-const downloads=['assets/IPR-L-source.zip','submission/ipri_viewer.html','submission/IPR-demo.zip'];
+const downloads=['submission/ipri_viewer.html'];
 for(const file of downloads){
   html=local(html,'href="'+file+'"','data-file="'+file+'"');
 }
-const types={webp:'image/webp',mp4:'video/mp4',zip:'application/zip',html:'text/html',wasm:'application/wasm'};
+const types={webp:'image/webp',mp4:'video/mp4',html:'text/html',wasm:'application/wasm'};
 const assets=[...downloads,'submission/viewer.wasm','codec/iprl.wasm','codec/div2k-a32.lnr3'];
 for(const dir of ['assets/media','submission/samples']){
   for(const f of readdirSync(root+dir)) assets.push(dir+'/'+f);
