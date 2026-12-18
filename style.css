@@ -338,6 +338,8 @@ footer{padding:22px 0 32px;border-top:1px solid var(--line);font-size:13px;color
 #figures h2{font-size:23px;letter-spacing:-.034em}
 #figures figcaption{font-size:15px;line-height:1.6;color:#41516b;text-wrap:pretty}
 #figures strong{font-weight:660;color:var(--ink);white-space:nowrap}
+#concept{display:block;width:100%;margin-bottom:clamp(32px,5vw,42px)}
+#concept-video{display:block;width:100%;height:auto;aspect-ratio:2494/776}
 #how-it-works{border-top:1px solid var(--line);padding:clamp(32px,5vw,42px) 0}
 #how-title{text-align:center;margin-bottom:22px}
 #how-video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:white;border-radius:12px;box-shadow:0 0 0 1px var(--line)}

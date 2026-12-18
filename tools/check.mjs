@@ -50,6 +50,12 @@ const html=await readFile(asset('index.html'),'utf8');
 assert.equal((html.match(/<figure>/g)||[]).length,2);
 assert.deepEqual([...html.matchAll(/<section id="([^"]+)"/g)].map(m=>m[1]),
   ['comparison','demo','abstract','figures','how-it-works']);
+assert.match(html,/<section id="figures"[\s\S]*?<\/section>\s*<button type="button" id="concept"[^>]*>\s*<video id="concept-video"[^>]*><\/video>\s*<\/button>\s*<section id="how-it-works"/);
+const concept=html.match(/<video id="concept-video"[^>]*>/)[0];
+assert.match(concept,/muted playsinline/);
+assert.doesNotMatch(concept,/\b(?:autoplay|loop|controls)\b/);
+assert(concept.includes('poster="assets/media/ipr-concept.webp"'));
+assert(concept.includes('src="assets/media/ipr-concept.mp4"'));
 const film=html.match(/<video id="how-video"[^>]*>/)?.[0]||'';
 assert.match(film,/controls muted playsinline/);
 assert.doesNotMatch(film,/\b(?:autoplay|loop)\b/);

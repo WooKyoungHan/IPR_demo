@@ -2,11 +2,12 @@ import {devices, clock, seconds, intro} from './measurements.mjs?v=3';
 
 const $ = id => document.getElementById(id);
 const video = $('clip'), player = $('player'), seek = $('timeline');
-const film = $('how-video');
+const concept = $('concept-video'), film = $('how-video');
 const tabs = [...$('devices').children];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let index = 0, actual = false, active = devices[0], inView = false;
 let wantsPlay = !reduced.matches, seeking = false, animate;
+let conceptInView = false, wantsConcept = !reduced.matches;
 let filmInView = false, wantsFilm = !reduced.matches, suspendingFilm = false;
 let download, videoURL;
 const format = (n, places) => n.toLocaleString('en-US',{minimumFractionDigits: places,maximumFractionDigits: places});
@@ -105,8 +106,32 @@ function suspendFilm() {
   suspendingFilm = true;
   film.pause();
 }
+function playConcept() {
+  concept.play().catch(err=>{
+    if(err.name!=='AbortError') {wantsConcept=false;reconcile();}
+  });
+}
+function conceptLabel() {
+  const action = concept.ended ? 'Replay' : concept.paused ? 'Play' : 'Pause';
+  $('concept').setAttribute('aria-label',action+' IPR concept animation');
+}
+// A native button provides click, Enter and Space without overlaying the diagram.
+$('concept').onclick = () => {
+  wantsConcept = concept.paused;
+  if(!wantsConcept) return concept.pause();
+  video.pause();
+  suspendFilm();
+  playConcept();
+};
+concept.onplay = concept.onpause = conceptLabel;
+concept.onended = () => {
+  wantsConcept = false;
+  conceptLabel();
+  reconcile();
+};
 film.onplay = () => {
   wantsFilm = true;
+  concept.pause();
   video.pause();
 };
 film.onpause = () => {
@@ -115,12 +140,17 @@ film.onpause = () => {
 };
 film.onended = () => {wantsFilm=false;};
 function reconcile() {
+  if(!conceptInView || document.hidden) concept.pause();
   if(!filmInView || document.hidden) suspendFilm();
-  if(!videoURL || seeking || !inView || document.hidden || !wantsPlay || !film.paused) video.pause();
+  if(!videoURL || seeking || !inView || document.hidden || !wantsPlay || !film.paused || !concept.paused) video.pause();
   else if(video.paused) video.play().catch(err=>{
     if(err.name!=='AbortError') {icon(false);wantsPlay=false;}
   });
-  if(filmInView && !document.hidden && wantsFilm && video.paused && film.paused && !film.ended) {
+  // When both diagrams fit, finish the short one first. Scrolling past it
+  // or starting the longer film directly gives the latter priority.
+  if(document.hidden || !video.paused || !film.paused || !concept.paused) return;
+  if(conceptInView && wantsConcept && !concept.ended) playConcept();
+  else if(filmInView && wantsFilm && !film.ended) {
     film.play().catch(err=>{if(err.name!=='AbortError') wantsFilm=false;});
   }
 }
@@ -191,7 +221,7 @@ async function choose(i, showInput=false, initial=false) {
 }
 function toggle() {
   wantsPlay = video.paused;
-  if(wantsPlay) suspendFilm();
+  if(wantsPlay) {concept.pause();suspendFilm();}
   reconcile();
 }
 video.onplaying = () => {icon(true);cancelAnimationFrame(animate);render();};
@@ -204,7 +234,7 @@ video.onloadedmetadata = () => {
 };
 $('speed').onchange = e=>{video.playbackRate=Number(e.target.value);};
 $('play').onclick = toggle;
-$('replay').onclick = ()=>{video.currentTime=0;wantsPlay=true;suspendFilm();reconcile();};
+$('replay').onclick = ()=>{video.currentTime=0;wantsPlay=true;concept.pause();suspendFilm();reconcile();};
 seek.onpointerdown = ()=>{seeking=true;video.pause();};
 function finishSeek(){ if(seeking){seeking=false;reconcile();} }
 seek.onpointerup = seek.onchange = seek.onpointercancel = finishSeek;
@@ -253,7 +283,8 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',reconcile);
 reduced.addEventListener('change',()=>{
   if(reduced.matches) {
-    wantsPlay = wantsFilm = false;
+    wantsPlay = wantsFilm = wantsConcept = false;
+    concept.pause();
     suspendFilm();
     reconcile();
   }
@@ -261,10 +292,12 @@ reduced.addEventListener('change',()=>{
 const visibility = new IntersectionObserver(entries=>{
   for(const entry of entries) {
     if(entry.target===film) filmInView=entry.intersectionRatio>=.5;
+    else if(entry.target===concept) conceptInView=entry.intersectionRatio>=.6;
     else inView=entry.isIntersecting;
   }
   reconcile();
-},{threshold:[0,.5]});
+},{threshold:[0,.5,.6]});
 visibility.observe(player);
+visibility.observe(concept);
 visibility.observe(film);
 choose(0,false,true);

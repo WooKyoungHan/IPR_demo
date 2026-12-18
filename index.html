@@ -9,8 +9,8 @@
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="comparison.js?v=4"></script>
+  <link rel="stylesheet" href="style.css?v=5">
+  <script type="module" src="comparison.js?v=5"></script>
   <script type="module" src="figures.js"></script>
   <script type="module" src="demo.js"></script>
 </head>
@@ -182,6 +182,13 @@
       <figcaption><strong>IPR-I</strong> fits each image once on the server. <strong>IPR-L</strong> reuses a local table. <strong>IPR-L+MDL</strong> packs a compact tree into the file for sharing.</figcaption>
     </figure>
   </section>
+
+  <button type="button" id="concept" aria-label="Play IPR concept animation"
+    aria-description="Conventional learned codecs repeatedly run a shared model. IPR-I stores a probability model in the file and compiles it once into a lookup table.">
+    <video id="concept-video" width="2494" height="776" aria-hidden="true"
+      muted playsinline preload="none" disablepictureinpicture
+      poster="assets/media/ipr-concept.webp" src="assets/media/ipr-concept.mp4"></video>
+  </button>
 
   <section id="how-it-works" aria-labelledby="how-title">
     <h2 id="how-title">How IPR works</h2>

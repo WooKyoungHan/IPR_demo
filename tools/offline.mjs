@@ -20,7 +20,7 @@ for(const type of ['inter','manrope']){
   style=local(style,path+'.woff2',inline(path+'.woff2','font/woff2'));
   style+='\n/* '+text(path+'-LICENSE.txt')+' */';
 }
-html=local(html,'<link rel="stylesheet" href="style.css">','<style>'+style+'</style>');
+html=local(html,'<link rel="stylesheet" href="style.css?v=5">','<style>'+style+'</style>');
 html=local(html,'assets/mark.svg',inline('assets/mark.svg','image/svg+xml'));
 html=local(html,'assets/figures/deployment.png',inline('assets/figures/deployment.png','image/png'));
 html=html.replace(/(poster|src)="(assets\/media\/[^"]+)"/g,'data-$1="$2"');
