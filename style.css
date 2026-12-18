@@ -72,8 +72,7 @@ h2{font-size:33px;letter-spacing:-.045em;line-height:1.2;font-weight:750}
 #ratio,#verified{background:var(--accent-soft);color:var(--accent-ink);font-size:12px;font-weight:650;padding:5px 9px;border-radius:6px;white-space:nowrap}
 .duration{margin-left:auto;font-size:18px;letter-spacing:-.038em;font-weight:620;font-variant-numeric:tabular-nums}
 .movie{aspect-ratio:5/2;position:relative;cursor:pointer;isolation:isolate;overflow:hidden;--inner:12px}
-video{width:100%;height:100%;object-fit:fill;display:block;background:#9ea7b2}
-.movie video{border-radius:var(--inner)}
+.movie video{width:100%;height:100%;object-fit:fill;display:block;background:#9ea7b2;border-radius:var(--inner)}
 #divider{position:absolute;inset:0 auto 0 50%;transform:translateX(-50%);width:var(--gap);background:white}
 #divider::before,#divider::after{content:'';background:transparent;position:absolute;width:var(--inner);top:0;bottom:0}
 #divider::before{right:100%;border-radius:0 var(--inner) var(--inner) 0;box-shadow:0 -12px white,0 12px white}
@@ -339,6 +338,10 @@ footer{padding:22px 0 32px;border-top:1px solid var(--line);font-size:13px;color
 #figures h2{font-size:23px;letter-spacing:-.034em}
 #figures figcaption{font-size:15px;line-height:1.6;color:#41516b;text-wrap:pretty}
 #figures strong{font-weight:660;color:var(--ink);white-space:nowrap}
+#how-it-works{border-top:1px solid var(--line);padding:clamp(32px,5vw,42px) 0}
+#how-title{text-align:center;margin-bottom:22px}
+#how-video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:white;border-radius:12px;box-shadow:0 0 0 1px var(--line)}
+#how-video:fullscreen{height:100%;background:black;border-radius:0;box-shadow:none}
 @media(min-width:891px){
   #figures{column-gap:5%;row-gap:20px}
   #figures figure{grid-row:span 3;grid-template-rows:subgrid}

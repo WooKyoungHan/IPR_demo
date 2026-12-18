@@ -23,6 +23,7 @@ for(const type of ['inter','manrope']){
 html=local(html,'<link rel="stylesheet" href="style.css">','<style>'+style+'</style>');
 html=local(html,'assets/mark.svg',inline('assets/mark.svg','image/svg+xml'));
 html=local(html,'assets/figures/deployment.png',inline('assets/figures/deployment.png','image/png'));
+html=html.replace(/(poster|src)="(assets\/media\/[^"]+)"/g,'data-$1="$2"');
 for (const file of readdirSync(root+'assets/devices')) {
   const path='assets/devices/'+file;
   html=local(html,path,inline(path,'image/svg+xml'));
@@ -53,6 +54,10 @@ function loadAsset(path){
   return node.dataset.src;
 }
 function bindLinks(){
+  for(const video of document.querySelectorAll('video[data-src]')){
+    video.poster=loadAsset(video.dataset.poster);
+    video.src=loadAsset(video.dataset.src);
+  }
   for(const link of document.querySelectorAll('[data-file]')){
     if(link.hasAttribute('download')) link.download=link.dataset.file.split('/').pop();
     link.href=loadAsset(link.dataset.file);

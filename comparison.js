@@ -2,10 +2,12 @@ import {devices, clock, seconds, intro} from './measurements.mjs?v=3';
 
 const $ = id => document.getElementById(id);
 const video = $('clip'), player = $('player'), seek = $('timeline');
+const film = $('how-video');
 const tabs = [...$('devices').children];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-let index = 0, actual = false, active = devices[0], inView = true;
+let index = 0, actual = false, active = devices[0], inView = false;
 let wantsPlay = !reduced.matches, seeking = false, animate;
+let filmInView = false, wantsFilm = !reduced.matches, suspendingFilm = false;
 let download, videoURL;
 const format = (n, places) => n.toLocaleString('en-US',{minimumFractionDigits: places,maximumFractionDigits: places});
 
@@ -97,12 +99,30 @@ function icon(playing) {
   $('play').setAttribute('aria-label',playing ? 'Pause' : 'Play');
   $('play').querySelector('use').setAttribute('href',playing?'#i-pause':'#i-play');
 }
+// Only pauses initiated by the page should resume as the film returns to view.
+function suspendFilm() {
+  if(film.paused) return;
+  suspendingFilm = true;
+  film.pause();
+}
+film.onplay = () => {
+  wantsFilm = true;
+  video.pause();
+};
+film.onpause = () => {
+  if(!suspendingFilm) wantsFilm = false;
+  suspendingFilm = false;
+};
+film.onended = () => {wantsFilm=false;};
 function reconcile() {
-  if(!videoURL) return;
-  if (seeking || !inView || document.hidden || !wantsPlay) return video.pause();
-  video.play().catch(err=>{
+  if(!filmInView || document.hidden) suspendFilm();
+  if(!videoURL || seeking || !inView || document.hidden || !wantsPlay || !film.paused) video.pause();
+  else if(video.paused) video.play().catch(err=>{
     if(err.name!=='AbortError') {icon(false);wantsPlay=false;}
   });
+  if(filmInView && !document.hidden && wantsFilm && video.paused && film.paused && !film.ended) {
+    film.play().catch(err=>{if(err.name!=='AbortError') wantsFilm=false;});
+  }
 }
 async function choose(i, showInput=false, initial=false) {
   index = (i+devices.length)%devices.length;
@@ -171,6 +191,7 @@ async function choose(i, showInput=false, initial=false) {
 }
 function toggle() {
   wantsPlay = video.paused;
+  if(wantsPlay) suspendFilm();
   reconcile();
 }
 video.onplaying = () => {icon(true);cancelAnimationFrame(animate);render();};
@@ -183,7 +204,7 @@ video.onloadedmetadata = () => {
 };
 $('speed').onchange = e=>{video.playbackRate=Number(e.target.value);};
 $('play').onclick = toggle;
-$('replay').onclick = ()=>{video.currentTime=0;wantsPlay=true;reconcile();};
+$('replay').onclick = ()=>{video.currentTime=0;wantsPlay=true;suspendFilm();reconcile();};
 seek.onpointerdown = ()=>{seeking=true;video.pause();};
 function finishSeek(){ if(seeking){seeking=false;reconcile();} }
 seek.onpointerup = seek.onchange = seek.onpointercancel = finishSeek;
@@ -230,5 +251,20 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){player.classList.remove('enlarged');fullLabel();}
 });
 document.addEventListener('visibilitychange',reconcile);
-new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;reconcile();}).observe(player);
+reduced.addEventListener('change',()=>{
+  if(reduced.matches) {
+    wantsPlay = wantsFilm = false;
+    suspendFilm();
+    reconcile();
+  }
+});
+const visibility = new IntersectionObserver(entries=>{
+  for(const entry of entries) {
+    if(entry.target===film) filmInView=entry.intersectionRatio>=.5;
+    else inView=entry.isIntersecting;
+  }
+  reconcile();
+},{threshold:[0,.5]});
+visibility.observe(player);
+visibility.observe(film);
 choose(0,false,true);

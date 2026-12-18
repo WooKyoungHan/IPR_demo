@@ -49,7 +49,12 @@ for (const name of samples) {
 const html=await readFile(asset('index.html'),'utf8');
 assert.equal((html.match(/<figure>/g)||[]).length,2);
 assert.deepEqual([...html.matchAll(/<section id="([^"]+)"/g)].map(m=>m[1]),
-  ['comparison','demo','abstract','figures']);
+  ['comparison','demo','abstract','figures','how-it-works']);
+const film=html.match(/<video id="how-video"[^>]*>/)?.[0]||'';
+assert.match(film,/controls muted playsinline/);
+assert.doesNotMatch(film,/\b(?:autoplay|loop)\b/);
+assert(film.includes('poster="assets/media/ipr-how-it-works.webp"'));
+assert(film.includes('src="assets/media/ipr-how-it-works.mp4"'));
 assert.match(html,/TL;DR/);
 assert.doesNotMatch(html,/Timing details|Fig\.\s*\d/i);
 assert.deepEqual([...html.matchAll(/src="assets\/devices\/(\w+)\.svg"/g)].map(m=>m[1]),devices.map(d=>d.id));
